@@ -7,7 +7,7 @@ namespace Server.Custom.EpicAlignment
 {
     public class EssenceOfAbyssLord : BaseQuestItem
     {
-        // public override Type[] Quests => new Type[] { typeof(DeliverHeartQuest) }; //TODO: при получении предмета активируется квест.
+        public override Type[] Quests => new Type[] { typeof(DeliverHeartQuest) }; //TODO: при получении предмета активируется квест.
         public override int Lifespan => 0;
 
         [Constructable]
