@@ -11,7 +11,7 @@ namespace Server.Items
         {
             this.Weight = 1.0;
             this.Hue = 1123;
-            this.Movable = false;
+            this.Movable = true;
         }
 
         public TripartiteKey(Serial serial)
@@ -37,7 +37,7 @@ namespace Server.Items
             else if (pm.AbyssEntry)
             {
                 pm.SendMessage("You have completed a Sacred quest already!");
-                this.Delete();
+                // this.Delete();
             }
             else
             {

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<PentagramRitual>
+  <!-- Мантра для запуска ритуала -->
+  <Mantra>vas kal an mani</Mantra>
+
+  <!-- Карты, на которых работает ритуал (через запятую) -->
+  <AllowedMaps>Felucca,Trammel</AllowedMaps>
+
+  <!-- Радиус поиска предмета вокруг точки луча (1 = 3x3 клетки) -->
+  <SearchRadius>1</SearchRadius>
+
+  <!-- Координаты центра пентаграммы на Острове Аватара -->
+  <Center x="4595" y="3574" z="75" />
+
+  <!-- Смещения 5 лучей относительно центра -->
+  <Rays>
+      <Ray dx="0" dy="-2" />
+      <Ray dx="3" dy="-1" />
+      <Ray dx="2" dy="2" />
+      <Ray dx="-1" dy="3" />
+      <Ray dx="-2" dy="1" />
+</Rays>
+
+
+<!-- Список уникальных предметов на лучах (requireChargedAnkh="true" требует заряженный Анк) -->
+  <Offerings requireChargedAnkh="true">
+    <Item type="BookOfTruth" />
+    <Item type="CandleOfLove" />
+    <Item type="BellOfCourage" />
+    <Item type="TripartiteKey" />
+    <Item type="AnkhPendant" />
+  </Offerings>
+
+  <!-- Обязательный 6-й предмет на любой из 4 центральных клеток -->
+  <CenterCatalyst type="OrbOfTheMoons" />
+
+  <!-- Результат ритуала: mode="Moongate" или mode="Champion" -->
+  <Reward mode="Champion">
+      <Moongate x="5140" y="1761" z="0" map="Felucca" durationMinutes="2.0" />
+      <Champion type="AvatarTrial" />
+    </Reward>
+</PentagramRitual>
