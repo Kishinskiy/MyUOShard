@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CustomRuneSpots>
+    <!-- Фиксированные точки: города, входы в данжи, алтари и особые места -->
+    <FixedSpots>
+        <!-- Входы в подземелья (Hue 0x489 = 1161) -->
+        <Spot title="Руна: Вход в подземелье Despise" x="1301" y="1080" z="0" map="Trammel" hue="0x489" />
+        <Spot title="Руна: Вход в подземелье Despise" x="1301" y="1080" z="0" map="Felucca" hue="0x489" />
+        <Spot title="Руна: Вход в склепы Deceit" x="4111" y="434" z="5" map="Trammel" hue="0x489" />
+        <Spot title="Руна: Логово драконов Destard" x="1176" y="2639" z="0" map="Trammel" hue="0x489" />
+        <Spot title="Руна: Шахты Shame" x="511" y="1565" z="0" map="Trammel" hue="0x489" />
+        <Spot title="Руна: Подземелье Covetous" x="2498" y="921" z="0" map="Trammel" hue="0x489" />
+        <Spot title="Руна: Ледяные пещеры Ice Dungeon" x="1999" y="81" z="4" map="Trammel" hue="0x489" />
+        <Spot title="Руна: Огненные недра Fire Dungeon" x="2923" y="3409" z="8" map="Trammel" hue="0x489" />
+        <Spot title="Руна: Переправа в Doom (Malas)" x="2367" y="1268" z="-85" map="Malas" hue="0x490" />
+
+        <!-- Алтари Добродетелей (Hue 0x481 = 1153) -->
+        <Spot title="Священная руна: Алтарь Сострадания" x="1858" y="875" z="-1" map="Trammel" hue="0x481" />
+        <Spot title="Священная руна: Алтарь Честности" x="4217" y="564" z="36" map="Trammel" hue="0x481" />
+        <Spot title="Священная руна: Алтарь Чести" x="1727" y="3528" z="3" map="Trammel" hue="0x481" />
+        <Spot title="Священная руна: Алтарь Смирения" x="4274" y="3697" z="0" map="Trammel" hue="0x481" />
+        <Spot title="Священная руна: Алтарь Справедливости" x="1301" y="634" z="16" map="Trammel" hue="0x481" />
+        <Spot title="Священная руна: Алтарь Жертвенности" x="3355" y="290" z="4" map="Trammel" hue="0x481" />
+        <Spot title="Священная руна: Алтарь Духовности" x="1606" y="2490" z="5" map="Trammel" hue="0x481" />
+        <Spot title="Священная руна: Алтарь Доблести" x="2492" y="3931" z="5" map="Trammel" hue="0x481" />
+
+        <!-- Опасные точки Felucca (Hue 0x22 = 34) -->
+        <Spot title="Руна Теней: Destard (Felucca)" x="1176" y="2639" z="0" map="Felucca" hue="0x22" />
+        <Spot title="Руна Теней: Deceit (Felucca)" x="4111" y="434" z="5" map="Felucca" hue="0x22" />
+        <Spot title="Руна Теней: Алтарь Доблести (Felucca)" x="2492" y="3931" z="5" map="Felucca" hue="0x22" />
+    </FixedSpots>
+
+    <!-- Базовые точки в глубинах подземелий (для генерации случайной клетки в радиусе 25 тайлов) -->
+    <DungeonDeepPoints>
+        <Spot title="Глубины Despise" x="5550" y="820" z="0" map="Felucca" hue="0x490" />
+        <Spot title="Глубины Deceit" x="5180" y="640" z="0" map="Trammel" hue="0x490" />
+        <Spot title="Глубины Destard" x="5240" y="920" z="0" map="Trammel" hue="0x490" />
+        <Spot title="Глубины Shame" x="5410" y="110" z="0" map="Trammel" hue="0x490" />
+        <Spot title="Глубины Covetous" x="5450" y="1850" z="0" map="Trammel" hue="0x490" />
+        <Spot title="Глубины Hythloth" x="5980" y="120" z="0" map="Trammel" hue="0x490" />
+    </DungeonDeepPoints>
+</CustomRuneSpots>

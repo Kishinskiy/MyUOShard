@@ -1,0 +1,204 @@
+<?xml version="1.0" standalone="yes"?>
+<Spawns>
+    <!-- ==================== TRAMMEL (Tier 1 и Tier 2) ==================== -->
+    <!-- Britain (открытая площадь у Западного банка) -->
+    <Points>
+        <Name>MerchantBot_Britain_Trammel</Name>
+        <UniqueId>a1b2c3d4-0001-4000-8000-000000000001</UniqueId>
+        <Map>Trammel</Map>
+        <X>1428</X>
+        <Y>1696</Y>
+        <Width>6</Width>
+        <Height>6</Height>
+        <CentreX>1428</CentreX>
+        <CentreY>1696</CentreY>
+        <CentreZ>0</CentreZ>
+        <Range>5</Range>
+        <MaxCount>4</MaxCount>
+        <MinDelay>10</MinDelay>
+        <MaxDelay>20</MaxDelay>
+        <SequentialSpawning>-1</SequentialSpawning>
+        <IsRunning>True</IsRunning>
+        <IsHomeRangeRelative>True</IsHomeRangeRelative>
+        <Objects2>BlacksmithMerchantT1:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1:OBJ=TailorMerchantT1:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1:OBJ=MageMerchantT1:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1:OBJ=HealerMerchantT1:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1</Objects2>
+    </Points>
+
+    <!-- Minoc (открытая дорога у кузницы и банка) -->
+    <Points>
+        <Name>MerchantBot_Minoc_Trammel</Name>
+        <UniqueId>a1b2c3d4-0001-4000-8000-000000000002</UniqueId>
+        <Map>Trammel</Map>
+        <X>2498</X>
+        <Y>562</Y>
+        <Width>6</Width>
+        <Height>6</Height>
+        <CentreX>2498</CentreX>
+        <CentreY>562</CentreY>
+        <CentreZ>0</CentreZ>
+        <Range>5</Range>
+        <MaxCount>3</MaxCount>
+        <MinDelay>10</MinDelay>
+        <MaxDelay>20</MaxDelay>
+        <SequentialSpawning>-1</SequentialSpawning>
+        <IsRunning>True</IsRunning>
+        <IsHomeRangeRelative>True</IsHomeRangeRelative>
+        <Objects2>BlacksmithMerchantT2:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1:OBJ=MinerMerchantT1:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1:OBJ=TinkerMerchantT1:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1</Objects2>
+    </Points>
+
+    <!-- Vesper -->
+    <Points>
+        <Name>MerchantBot_Vesper_Trammel</Name>
+        <UniqueId>a1b2c3d4-0001-4000-8000-000000000003</UniqueId>
+        <Map>Trammel</Map>
+        <X>2895</X>
+        <Y>685</Y>
+        <Width>6</Width>
+        <Height>6</Height>
+        <CentreX>2895</CentreX>
+        <CentreY>685</CentreY>
+        <CentreZ>0</CentreZ>
+        <Range>5</Range>
+        <MaxCount>3</MaxCount>
+        <MinDelay>10</MinDelay>
+        <MaxDelay>20</MaxDelay>
+        <SequentialSpawning>-1</SequentialSpawning>
+        <IsRunning>True</IsRunning>
+        <IsHomeRangeRelative>True</IsHomeRangeRelative>
+        <Objects2>TailorMerchantT2:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1:OBJ=BardMerchantT1:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1:OBJ=FishermanMerchantT1:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1</Objects2>
+    </Points>
+
+    <!-- Yew -->
+    <Points>
+        <Name>MerchantBot_Yew_Trammel</Name>
+        <UniqueId>a1b2c3d4-0001-4000-8000-000000000004</UniqueId>
+        <Map>Trammel</Map>
+        <X>545</X>
+        <Y>990</Y>
+        <Width>6</Width>
+        <Height>6</Height>
+        <CentreX>545</CentreX>
+        <CentreY>990</CentreY>
+        <CentreZ>0</CentreZ>
+        <Range>5</Range>
+        <MaxCount>3</MaxCount>
+        <MinDelay>10</MinDelay>
+        <MaxDelay>20</MaxDelay>
+        <SequentialSpawning>-1</SequentialSpawning>
+        <IsRunning>True</IsRunning>
+        <IsHomeRangeRelative>True</IsHomeRangeRelative>
+        <Objects2>CarpenterMerchantT1:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1:OBJ=RangerMerchantT1:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1:OBJ=RangerMerchantT2:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1</Objects2>
+    </Points>
+
+    <!-- Trinsic -->
+    <Points>
+        <Name>MerchantBot_Trinsic_Trammel</Name>
+        <UniqueId>a1b2c3d4-0001-4000-8000-000000000005</UniqueId>
+        <Map>Trammel</Map>
+        <X>1825</X>
+        <Y>2820</Y>
+        <Width>6</Width>
+        <Height>6</Height>
+        <CentreX>1825</CentreX>
+        <CentreY>2820</CentreY>
+        <CentreZ>0</CentreZ>
+        <Range>5</Range>
+        <MaxCount>3</MaxCount>
+        <MinDelay>10</MinDelay>
+        <MaxDelay>20</MaxDelay>
+        <SequentialSpawning>-1</SequentialSpawning>
+        <IsRunning>True</IsRunning>
+        <IsHomeRangeRelative>True</IsHomeRangeRelative>
+        <Objects2>WarriorMerchantT1:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1:OBJ=WarriorMerchantT2:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1:OBJ=HealerMerchantT2:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1</Objects2>
+    </Points>
+
+    <!-- ==================== FELUCCA (Tier 2 и Tier 3) ==================== -->
+    <!-- Buccaneer's Den -->
+    <Points>
+        <Name>MerchantBot_BucsDen_Felucca</Name>
+        <UniqueId>a1b2c3d4-0002-4000-8000-000000000001</UniqueId>
+        <Map>Felucca</Map>
+        <X>2715</X>
+        <Y>2165</Y>
+        <Width>6</Width>
+        <Height>6</Height>
+        <CentreX>2715</CentreX>
+        <CentreY>2165</CentreY>
+        <CentreZ>0</CentreZ>
+        <Range>5</Range>
+        <MaxCount>3</MaxCount>
+        <MinDelay>10</MinDelay>
+        <MaxDelay>20</MaxDelay>
+        <SequentialSpawning>-1</SequentialSpawning>
+        <IsRunning>True</IsRunning>
+        <IsHomeRangeRelative>True</IsHomeRangeRelative>
+        <Objects2>ThiefMerchantT1:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1:OBJ=ThiefMerchantT2:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1:OBJ=ThiefMerchantT3:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1</Objects2>
+    </Points>
+
+    <!-- Britain Felucca -->
+    <Points>
+        <Name>MerchantBot_Britain_Felucca</Name>
+        <UniqueId>a1b2c3d4-0002-4000-8000-000000000002</UniqueId>
+        <Map>Felucca</Map>
+        <X>1428</X>
+        <Y>1696</Y>
+        <Width>6</Width>
+        <Height>6</Height>
+        <CentreX>1428</CentreX>
+        <CentreY>1696</CentreY>
+        <CentreZ>0</CentreZ>
+        <Range>5</Range>
+        <MaxCount>3</MaxCount>
+        <MinDelay>10</MinDelay>
+        <MaxDelay>20</MaxDelay>
+        <SequentialSpawning>-1</SequentialSpawning>
+        <IsRunning>True</IsRunning>
+        <IsHomeRangeRelative>True</IsHomeRangeRelative>
+        <Objects2>WarriorMerchantT3:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1:OBJ=BlacksmithMerchantT3:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1:OBJ=FishermanMerchantT3:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1</Objects2>
+    </Points>
+
+    <!-- ==================== ILSHENAR (Tier 3) ==================== -->
+    <!-- Mistas -->
+    <Points>
+        <Name>MerchantBot_Mistas_Ilshenar</Name>
+        <UniqueId>a1b2c3d4-0003-4000-8000-000000000001</UniqueId>
+        <Map>Ilshenar</Map>
+        <X>815</X>
+        <Y>1070</Y>
+        <Width>6</Width>
+        <Height>6</Height>
+        <CentreX>815</CentreX>
+        <CentreY>1070</CentreY>
+        <CentreZ>-30</CentreZ>
+        <Range>5</Range>
+        <MaxCount>3</MaxCount>
+        <MinDelay>10</MinDelay>
+        <MaxDelay>20</MaxDelay>
+        <SequentialSpawning>-1</SequentialSpawning>
+        <IsRunning>True</IsRunning>
+        <IsHomeRangeRelative>True</IsHomeRangeRelative>
+        <Objects2>RangerMerchantT3:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1:OBJ=BardMerchantT3:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1:OBJ=HealerMerchantT3:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1</Objects2>
+    </Points>
+
+    <!-- Gargoyle City -->
+    <Points>
+        <Name>MerchantBot_GargoyleCity_Ilshenar</Name>
+        <UniqueId>a1b2c3d4-0003-4000-8000-000000000002</UniqueId>
+        <Map>Ilshenar</Map>
+        <X>850</X>
+        <Y>670</Y>
+        <Width>6</Width>
+        <Height>6</Height>
+        <CentreX>850</CentreX>
+        <CentreY>670</CentreY>
+        <CentreZ>-40</CentreZ>
+        <Range>5</Range>
+        <MaxCount>3</MaxCount>
+        <MinDelay>10</MinDelay>
+        <MaxDelay>20</MaxDelay>
+        <SequentialSpawning>-1</SequentialSpawning>
+        <IsRunning>True</IsRunning>
+        <IsHomeRangeRelative>True</IsHomeRangeRelative>
+        <Objects2>CarpenterMerchantT3:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1:OBJ=MinerMerchantT3:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1:OBJ=TinkerMerchantT3:MX=1:SB=1:RT=0:TO=0:KL=0:RK=0:CA=1:DN=-1:DX=-1:SP=1:PR=-1</Objects2>
+    </Points>
+
+</Spawns>

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RandomNpcQuests>
+    <!-- 1. ОХОТА НА МОНСТРОВ (Slay) -->
+    <Quest id="rnd_slay_skeletons" type="Slay" minRank="7" maxRank="11">
+        <Title>Зачистка окрестностей от скелетов</Title>
+        <Description>По ночам костяные твари подходят слишком близко к дорогам. Перебей их, и я хорошо заплачу.</Description>
+        <Target>Skeleton</Target>
+        <TargetName>Скелеты</TargetName>
+        <MinAmount>10</MinAmount>
+        <MaxAmount>25</MaxAmount>
+        <BaseGold>1200</BaseGold>
+    </Quest>
+
+    <Quest id="rnd_slay_trolls" type="Slay" minRank="5" maxRank="9">
+        <Title>Охота на троллей</Title>
+        <Description>Тролли разоряют обозы на тракте. Уменьши их поголовье, путник!</Description>
+        <Target>Troll</Target>
+        <TargetName>Тролли</TargetName>
+        <MinAmount>8</MinAmount>
+        <MaxAmount>18</MaxAmount>
+        <BaseGold>3500</BaseGold>
+    </Quest>
+
+    <Quest id="rnd_slay_dragons" type="Slay" minRank="1" maxRank="5">
+        <Title>Укрощение пламени</Title>
+        <Description>Драконы расплодились в горах и угрожают торговым путям. Только опытный авантюрист справится с ними.</Description>
+        <Target>Dragon</Target>
+        <TargetName>Драконы</TargetName>
+        <MinAmount>3</MinAmount>
+        <MaxAmount>7</MaxAmount>
+        <BaseGold>18000</BaseGold>
+        <RewardItem>SkillCapScroll</RewardItem>
+    </Quest>
+
+    <!-- 2. ОХОТА НА БОССОВ (SlayBoss) -->
+    <Quest id="rnd_boss_barracoon" type="SlayBoss" minRank="1" maxRank="4">
+        <Title>Контракт: Крысиный Король</Title>
+        <Description>Из глубин Despise ползут полчища крысолюдов. Спустись туда и покончи с их предводителем Барракуном!</Description>
+        <Target>Barracoon</Target>
+        <TargetName>Barracoon (Чемпион Despise)</TargetName>
+        <MinAmount>1</MinAmount>
+        <MaxAmount>1</MaxAmount>
+        <BaseGold>45000</BaseGold>
+        <RewardItem>CustomPowerScroll</RewardItem>
+    </Quest>
+
+    <!-- 3. ДОБЫЧА РЕСУРСОВ (Gather) -->
+    <Quest id="rnd_gather_iron" type="Gather" minRank="4" maxRank="11">
+        <Title>Срочный заказ на железные слитки</Title>
+        <Description>Городским кузням не хватает металла для ковки оружия страже. Принеси мне партию железных слитков.</Description>
+        <Target>IronIngot</Target>
+        <TargetName>Iron Ingot (Железные слитки)</TargetName>
+        <MinAmount>50</MinAmount>
+        <MaxAmount>200</MaxAmount>
+        <BaseGold>2500</BaseGold>
+    </Quest>
+
+    <Quest id="rnd_gather_logs" type="Gather" minRank="4" maxRank="11">
+        <Title>Заготовка древесины</Title>
+        <Description>Нам нужно укрепить частокол и починить телеги. Наруби и принеси обычных бревен или досок.</Description>
+        <Target>Log</Target>
+        <TargetName>Logs (Бревна)</TargetName>
+        <MinAmount>60</MinAmount>
+        <MaxAmount>250</MaxAmount>
+        <BaseGold>2200</BaseGold>
+    </Quest>
+
+    <!-- 4. КРАФТ ПРЕДМЕТОВ (Craft) -->
+    <Quest id="rnd_craft_katana" type="Craft" minRank="3" maxRank="9">
+        <Title>Заказ оружейника: Катаны</Title>
+        <Description>Местному ополчению нужны легкие и острые клинки. Выкуй для меня партию катан!</Description>
+        <Target>Katana</Target>
+        <TargetName>Katana</TargetName>
+        <MinAmount>5</MinAmount>
+        <MaxAmount>15</MaxAmount>
+        <BaseGold>4500</BaseGold>
+    </Quest>
+
+    <Quest id="rnd_craft_healpots" type="Craft" minRank="3" maxRank="10">
+        <Title>Зелья для лазарета</Title>
+        <Description>В городском лазарете заканчиваются запасы. Свари и принеси партию сильных лечебных зелий.</Description>
+        <Target>GreaterHealPotion</Target>
+        <TargetName>Greater Heal Potion</TargetName>
+        <MinAmount>10</MinAmount>
+        <MaxAmount>30</MaxAmount>
+        <BaseGold>4000</BaseGold>
+    </Quest>
+
+    <!-- 5. ПОИСК ОСОБОГО ПРЕДМЕТА / ТРОФЕЯ (FindItem) -->
+    <Quest id="rnd_find_gems" type="FindItem" minRank="2" maxRank="8">
+        <Title>Коллекция алхимика: Звездные сапфиры</Title>
+        <Description>Для редкого ритуала мне нужны чистые звездные сапфиры. Добывай их в подземельях или с сокровищ и принеси мне.</Description>
+        <Target>StarSapphire</Target>
+        <TargetName>Star Sapphire</TargetName>
+        <MinAmount>5</MinAmount>
+        <MaxAmount>15</MaxAmount>
+        <BaseGold>5500</BaseGold>
+    </Quest>
+
+    <!-- 6. ДОСТАВКА ПОСЫЛКИ (Deliver) -->
+    <Quest id="rnd_deliver_parcel" type="Deliver" minRank="1" maxRank="11">
+        <Title>Срочная доставка курьера</Title>
+        <Description>У меня есть запечатанный пакет с важными бумагами для другого города. Доставь его адресату в целости!</Description>
+        <Target>CityCourierParcel</Target>
+        <TargetName>Запечатанная посылка</TargetName>
+        <MinAmount>1</MinAmount>
+        <MaxAmount>1</MaxAmount>
+        <BaseGold>3000</BaseGold>
+    </Quest>
+</RandomNpcQuests>
