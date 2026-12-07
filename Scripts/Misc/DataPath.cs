@@ -17,13 +17,13 @@ namespace Server.Misc
         * Example:
         *  private static string CustomPath = @"C:\Program Files\Ultima Online";
         */
-		private static readonly string CustomPath = Config.Get(@"DataPath.CustomPath", default(string));
-
+        private static readonly string CustomPath = Config.Get(@"DataPath.CustomPath", default(string));
+      
 		static DataPath()
 		{
-			string path;
-
-			if (CustomPath != null)
+			string path = null;
+      
+			if (!String.IsNullOrWhiteSpace(CustomPath))
 			{
 				path = CustomPath;
 			}
@@ -31,16 +31,20 @@ namespace Server.Misc
 			{
 				path = Files.LoadDirectory();
 			}
-			else
+      
+			if (String.IsNullOrWhiteSpace(path))
 			{
-				path = null;
+				var homeDir = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+				path = Path.Combine(homeDir, "UOClassic");
 			}
-
+      
 			if (!String.IsNullOrWhiteSpace(path))
 			{
 				Core.DataDirectories.Add(path);
 			}
 		}
+
+
 
         /* The following is a list of files which a required for proper execution:
         * 
@@ -75,44 +79,6 @@ namespace Server.Misc
 			Utility.PushColor(ConsoleColor.DarkYellow);
 			Console.WriteLine("DataPath: " + Core.DataDirectories[0]);
 			Utility.PopColor();
-        }
-
-        private static string GetPath(string subName, string keyName)
-        {
-            try
-            {
-                string keyString;
-
-                if (Core.Is64Bit)
-                    keyString = @"SOFTWARE\Wow6432Node\{0}";
-                else
-                    keyString = @"SOFTWARE\{0}";
-
-                using (var key = Registry.LocalMachine.OpenSubKey(String.Format(keyString, subName)))
-                {
-                    if (key == null)
-                        return null;
-
-                    var v = key.GetValue(keyName) as string;
-
-                    if (String.IsNullOrEmpty(v))
-                        return null;
-
-                    if (keyName == "InstallDir")
-                        v = v + @"\";
-
-                    v = Path.GetDirectoryName(v);
-
-                    if (String.IsNullOrEmpty(v))
-                        return null;
-
-                    return v;
-                }
-            }
-            catch
-            {
-                return null;
-            }
         }
     }
 }

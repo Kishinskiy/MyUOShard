@@ -25,8 +25,8 @@ namespace Server.Misc
 
         public static void Initialize()
         {
-			CommandSystem.Register("Restart", AccessLevel.Administrator, new CommandEventHandler(Restart_OnCommand));
-			CommandSystem.Register("Shutdown", AccessLevel.Administrator, new CommandEventHandler(Shutdown_OnCommand));
+            CommandSystem.Register("Restart", AccessLevel.Administrator, new CommandEventHandler(Restart_OnCommand));
+            CommandSystem.Register("Shutdown", AccessLevel.Administrator, new CommandEventHandler(Shutdown_OnCommand));
 
             if (Enabled)
             {
@@ -60,24 +60,24 @@ namespace Server.Misc
                 StopTimer();
 
                 Timer.DelayCall(TimeSpan.FromSeconds(1), () =>
-                    {
-                        AutoSave.Save();
+                {
+                    AutoSave.Save();
 
-                        Restarting = true;
-                        TimedShutdown(true);
-                    });
+                    Restarting = true;
+                    TimedShutdown();
+                });
             }
         }
 
-		public static void Shutdown_OnCommand(CommandEventArgs e)
-		{
-			if (Restarting)
-			{
-				e.Mobile.SendMessage("The server is already shutting down.");
-			}
-			else
-			{
-				e.Mobile.SendMessage("You have initiated server shutdown.");
+        public static void Shutdown_OnCommand(CommandEventArgs e)
+        {
+            if (Restarting)
+            {
+                e.Mobile.SendMessage("The server is already shutting down.");
+            }
+            else
+            {
+                e.Mobile.SendMessage("You have initiated server shutdown.");
 
                 StopTimer();
 
@@ -86,10 +86,10 @@ namespace Server.Misc
                     AutoSave.Save();
                     Restarting = true;
 
-                    TimedShutdown(false);
+                    TimedShutdown();
                 });
-			}
-		}
+            }
+        }
 
         private static void BeginTimer()
         {
@@ -108,7 +108,7 @@ namespace Server.Misc
             }
         }
 
-		protected override void OnTick()
+        protected override void OnTick()
         {
             if (Restarting || !Enabled)
                 return;
@@ -129,17 +129,17 @@ namespace Server.Misc
             AutoSave.Save();
             Restarting = true;
 
-            TimedShutdown(true);
+            TimedShutdown();
         }
 
-        private static void TimedShutdown(bool restart)
+        private static void TimedShutdown()
         {
             World.Broadcast(0x22, true, String.Format("The server will be going down in about {0} seconds!", RestartDelay.TotalSeconds.ToString()));
-            Timer.DelayCall(RestartDelay, rest =>
-                {
-                    Core.Kill(rest);
-                },
-                restart);
+            Timer.DelayCall(RestartDelay, () =>
+            {
+                // Передаём false, чтобы ядро не запускало дочерний процесс, а просто завершило работу
+                Core.Kill(false);
+            });
         }
     }
 }

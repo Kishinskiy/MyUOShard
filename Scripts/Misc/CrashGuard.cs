@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Net.Mail;
 using Server.Accounting;
@@ -12,8 +11,8 @@ namespace Server.Misc
     {
         private static readonly bool Enabled = true;
         private static readonly bool SaveBackup = true;
-        private static readonly bool RestartServer = true;
         private static readonly bool GenerateReport = true;
+
         public static void Initialize()
         {
             if (Enabled) // If enabled, register our crash event handler
@@ -30,10 +29,8 @@ namespace Server.Misc
             if (SaveBackup)
                 Backup();
 
-            /*if ( Core.Service )
+            // Штатно закрываем сервер после сохранения данных, без запуска новых процессов
             e.Close = true;
-            else */ if (RestartServer)
-                Restart(e);
         }
 
         private static void SendEmail(string filePath)
@@ -74,25 +71,6 @@ namespace Server.Misc
             return Path.Combine(path1, path2);
         }
 
-        private static void Restart(CrashedEventArgs e)
-        {
-            string root = GetRoot();
-
-            Console.Write("Crash: Restarting...");
-
-            try
-            {
-                Process.Start(Core.ExePath, Core.Arguments);
-                Console.WriteLine("done");
-
-                e.Close = true;
-            }
-            catch
-            {
-                Console.WriteLine("failed");
-            }
-        }
-
         private static void CreateDirectory(string path)
         {
             if (!Directory.Exists(path))
@@ -129,7 +107,7 @@ namespace Server.Misc
 
                 string root = GetRoot();
                 string rootBackup = Combine(root, String.Format("Backups/Crashed/{0}/", timeStamp));
-                string rootOrigin = Combine(root, String.Format("Saves/"));
+                string rootOrigin = Combine(root, "Saves/");
 
                 // Create new directories
                 CreateDirectory(rootBackup);
