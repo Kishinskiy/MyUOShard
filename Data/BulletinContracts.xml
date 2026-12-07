@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<BulletinContracts>
+  <Contract Type="Hunt">
+    <Author>Гильдия Охотников</Author>
+    <Subject>Охота на Эттинов</Subject>
+    <TargetName>Ettin (Эттинов)</TargetName>
+    <MinCount>5</MinCount>
+    <MaxCount>15</MaxCount>
+    <RewardPerUnit>150</RewardPerUnit>
+    <Lines>
+      <Line>Требуется зачистка окрестностей от гигантов!</Line>
+      <Line>Цель: убить {count} {target}.</Line>
+      <Line>Награда: {reward} золотых.</Line>
+      <Line>Подробности у трактирщика.</Line>
+    </Lines>
+  </Contract>
+
+  <Contract Type="Hunt">
+    <Author>Стража Британии</Author>
+    <Subject>Угроза нежити</Subject>
+    <TargetName>Lich (Личей)</TargetName>
+    <MinCount>3</MinCount>
+    <MaxCount>8</MaxCount>
+    <RewardPerUnit>400</RewardPerUnit>
+    <Lines>
+      <Line>На старом кладбище замечена активность темных магов.</Line>
+      <Line>Цель: уничтожить {count} {target}.</Line>
+      <Line>Награда из казны: {reward} золотых.</Line>
+    </Lines>
+  </Contract>
+
+  <Contract Type="Craft">
+    <Author>Торговая Палата</Author>
+    <Subject>Заказ на оружие</Subject>
+    <TargetName>Broadsword (Широких мечей)</TargetName>
+    <MinCount>10</MinCount>
+    <MaxCount>20</MaxCount>
+    <RewardPerUnit>85</RewardPerUnit>
+    <Lines>
+      <Line>Срочный заказ для кузнецов города!</Line>
+      <Line>Требуется выковать: {count} {target}.</Line>
+      <Line>Оплата при сдаче: {reward} золотых.</Line>
+    </Lines>
+  </Contract>
+
+  <Contract Type="Craft">
+    <Author>Гильдия Алхимиков</Author>
+    <Subject>Поставка зелий</Subject>
+    <TargetName>Greater Heal Potion (Зелий лечения)</TargetName>
+    <MinCount>15</MinCount>
+    <MaxCount>30</MaxCount>
+    <RewardPerUnit>60</RewardPerUnit>
+    <Lines>
+      <Line>Лазарету требуются лечебные отвары.</Line>
+      <Line>Требуется изготовить: {count} {target}.</Line>
+      <Line>Оплата: {reward} золотых.</Line>
+    </Lines>
+  </Contract>
+</BulletinContracts>
