@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Server.Items;
+using Server.Custom.VirtueQuests;
 
 namespace Server.Mobiles 
 { 
@@ -58,6 +59,10 @@ namespace Server.Mobiles
 
                 Add(new GenericBuyInfo(typeof(BreadLoaf), 7, 10, 0x103B, 0, true));
                 Add(new GenericBuyInfo(typeof(Backpack), 15, 20, 0x9B2, 0));
+
+                Add(new GenericBuyInfo(typeof(OrbOfTheMoons), 250000, 5, 0x0E2E, 0));
+
+                
 
                 Type[] types = Loot.RegularScrollTypes;
 
