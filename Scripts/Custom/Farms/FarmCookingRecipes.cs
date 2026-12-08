@@ -13,9 +13,9 @@ namespace Server.Custom.Farms
             if (cooking == null)
                 return;
 
-            // Добавляем рецепты в новую вкладку "Seeds"
-            // Параметры: (ТипРезультата, НазваниеКатегории, НазваниеРецепта, МинСкилл, МаксСкилл, ТипРесурса, НазваниеРесурса, КолВоРесурса, СообщениеПриНехватке)
+            // Вкладка "Seeds" в меню кулинарии (Cooking)
             AddSeedRecipe(cooking, typeof(OnionSeed), "Seeds", "Onion Seed", 0.0, 25.0, typeof(Onion), "Onion", 1, "You need an onion.");
+            AddSeedRecipe(cooking, typeof(PotatoSeed), "Seeds", "Potato Seed", 0.0, 25.0, typeof(Potato), "Potato", 1, "You need a potato.");
             AddSeedRecipe(cooking, typeof(CabbageSeed), "Seeds", "Cabbage Seed", 0.0, 25.0, typeof(Cabbage), "Cabbage", 1, "You need a cabbage.");
             AddSeedRecipe(cooking, typeof(CarrotSeed), "Seeds", "Carrot Seed", 0.0, 25.0, typeof(Carrot), "Carrot", 1, "You need a carrot.");
             AddSeedRecipe(cooking, typeof(LettuceSeed), "Seeds", "Lettuce Seed", 0.0, 25.0, typeof(Lettuce), "Lettuce", 1, "You need lettuce.");
@@ -48,8 +48,9 @@ namespace Server.Custom.Farms
         {
             int index = system.AddCraft(itemType, groupName, itemName, minSkill, maxSkill, resourceType, resourceName, amount, message);
             
-            // Если нужно, чтобы при крафте сразу получалось, например, 2 семечки за 1 овощ, раскомментируйте строку ниже:
-            // system.CraftItems.GetAt(index).UseAllRes = false;
+            // Если хотите, чтобы при крафте тратился только 1 предмет из стопки, а не вся стопка:
+            CraftItem craftItem = system.CraftItems.GetAt(index);
+            craftItem.UseAllRes = false;
         }
     }
 }
