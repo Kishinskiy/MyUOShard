@@ -28,26 +28,24 @@
 # Абсолютный максимум общего Skill Cap при использовании свитков (69600 = 6960.0)
 MaxTotalSkillCap=69600
 
-# Шансы выпадения свитков расширения общего капа (0.03 = 3%, 0.15 = 15%)
-ParagonScrollDropChance=0.03
-BossScrollDropChance=0.15
-MiniBossScrollDropChance=0.04
-TreasureChestScrollChancePerLevel=0.015
-DungeonChestScrollChance=0.02
+# Шансы выпадения свитков расширения общего капа (0.015 = 1.5%, 0.35 = 35%)
+RegularScrollDropChance=0.015
+ParagonScrollDropChance=0.15
+MiniBossScrollDropChance=0.10
+BossScrollDropChance=0.35
 
 # === Custom Power Scrolls (105-120 для новых навыков) ===
 # Шансы выпадения свитков силы для кастомных умений
-ParagonPowerScrollDropChance=0.02
-BossPowerScrollDropChance=0.12
-MiniBossPowerScrollDropChance=0.03
-TreasureChestPowerScrollChancePerLevel=0.01
-DungeonChestPowerScrollChance=0.015
+RegularPowerScrollDropChance=0.01
+ParagonPowerScrollDropChance=0.10
+MiniBossPowerScrollDropChance=0.07
+BossPowerScrollDropChance=0.25
 ```
 
 ### Как работает генерация лута:
-* **Смерть монстров (`SkillCapLootHook.cs`):** Автоматически срабатывает через событие `EventSink.CreatureDeath`. Проверяет парагонов (`IsParagon`), чемпионов/пирлесс-боссов (`BaseChampion`, `BasePeerless`, `Fame >= 24000`) и сильных мини-боссов (`Fame >= 15000`).
-* **Сундуки (`TreasureMapChest.cs` и `DungeonTreasureChest.cs`):** Шанс для карт сокровищ умножается на уровень карты (`level`).
-* **Автоматическое включение в дроп:** Любой новый навык, добавленный в `CustomSkillName`, автоматически начинает попадать в генератор случайных свитков `CustomPowerScroll.CreateRandomScroll()` (50% на 105.0, 30% на 110.0, 15% на 115.0 и 5% на 120.0).
+* **Смерть монстров (`SkillCapLootHook.cs`):** Автоматически срабатывает через событие `EventSink.CreatureDeath`. Обычные монстры с `Fame >= 1500` получают шанс `Regular*`; парагоны — `Paragon*`; мини-боссы (`Fame >= 15000`) — `MiniBoss*`; чемпионы/пирлессы (`BaseChampion`, `BasePeerless`) и монстры с `Fame >= 24000` — `Boss*`.
+* **Уведомление:** при выпадении свитка игроку, нанёсшему больше всего урона, приходит сообщение в журнал.
+* **Автоматическое включение в дроп:** Любой новый навык, добавленный в `CustomSkillName`, автоматически начинает попадать в генератор случайных свитков `CustomPowerScroll.CreateRandomScroll()`. Уровни свитка зависят от тира врага: обычные монстры — 70% на 105.0 и 30% на 110.0; мини-боссы и парагоны — 55% на 110.0, 35% на 115.0 и 10% на 120.0; боссы — 60% на 115.0 и 40% на 120.0.
 
 ---
 

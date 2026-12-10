@@ -17,7 +17,7 @@ namespace Server.Misc
 			BaseCreature bc = e.Creature as BaseCreature;
 			Container corpse = e.Corpse;
 
-			if (bc == null || corpse == null || bc.Controlled || bc.Summoned || bc.NoLootOnDeath)
+			if (bc == null || corpse == null || corpse.Deleted || bc.Controlled || bc.Summoned || bc.NoLootOnDeath)
 				return;
 
 			double capChance = 0.0;
@@ -57,12 +57,24 @@ namespace Server.Misc
 			if (capChance > 0 && Utility.RandomDouble() < capChance)
 			{
 				corpse.DropItem(SkillCapScroll.CreateRandomScroll(scrollTier));
+				NotifyKiller(bc, "В останках поверженного чудовища блеснул свиток расширения пределов!");
 			}
 
 			// Выпадение свитка силы для кастомных навыков (105-120) с учетом тира врага
 			if (psChance > 0 && Utility.RandomDouble() < psChance)
 			{
 				corpse.DropItem(CustomPowerScroll.CreateRandomScroll(scrollTier));
+				NotifyKiller(bc, "В останках поверженного чудовища блеснул свиток силы!");
+			}
+		}
+
+		private static void NotifyKiller(BaseCreature creature, string message)
+		{
+			Mobile topDamager = creature.GetHighestDamager();
+
+			if (topDamager != null && topDamager.Player)
+			{
+				topDamager.SendMessage(0x35, message);
 			}
 		}
 	}
