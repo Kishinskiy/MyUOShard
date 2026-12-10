@@ -29,6 +29,7 @@ using Server.Spells.Sixth;
 using Server.Spells.SkillMasteries;
 using Server.Spells.Spellweaving;
 using Server.Targeting;
+// using Server.Engines.Quests; 
 #endregion
 
 namespace Server.Mobiles
@@ -5836,6 +5837,12 @@ namespace Server.Mobiles
 
             if (IsAmbusher)
                 list.Add(1155480); // Ambusher
+
+            int rank = RankSystemHelper.GetMonsterRank(this);
+            if (rank > 0)
+            {
+                list.Add(1070722, $"Ранг монстра: {rank}"); // 1070722 — кастомный ID, можно заменить
+            }
         }
 
         public override void OnSingleClick(Mobile from)

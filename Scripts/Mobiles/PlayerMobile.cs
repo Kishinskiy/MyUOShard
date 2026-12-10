@@ -5273,6 +5273,7 @@ namespace Server.Mobiles
 		public override void GetProperties(ObjectPropertyList list)
 		{
 			base.GetProperties(list);
+			list.Add(1070722, $"Ранг: {GetGuildRankTitle()}");
 
             if (Core.SA)
             {

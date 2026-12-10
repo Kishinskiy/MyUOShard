@@ -22,5 +22,6 @@ namespace Server.Mobiles
 		{
 			return m_QuestGuildRank > 10 ? "Без ранга" : $"{m_QuestGuildRank}-й ранг";
 		}
+
 	}
 }
