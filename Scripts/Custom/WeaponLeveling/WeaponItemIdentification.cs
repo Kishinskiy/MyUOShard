@@ -1,8 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Server;
+using Server.Engines.XmlSpawner2;
 using Server.Items;
 using Server.Mobiles;
+using Server.Network;
 using Server.Targeting;
 
 namespace Server.Custom.WeaponLeveling
@@ -35,10 +38,23 @@ namespace Server.Custom.WeaponLeveling
 
             protected override void OnTarget(Mobile from, object o)
             {
+                // Раскрываем вложения XmlSpawner2, как это делает ванильный ItemID
+                XmlAttach.RevealAttachments(from, o);
+
                 if (o is Item item)
                 {
                     if (from.CheckTargetSkill(SkillName.ItemID, o, 0, 100))
                     {
+                        // Помечаем предмет распознанным, иначе магические свойства не отображаются
+                        if (item is BaseWeapon weapon)
+                        {
+                            weapon.Identified = true;
+                        }
+                        else if (item is BaseArmor armor)
+                        {
+                            armor.Identified = true;
+                        }
+
                         if (item is Food)
                         {
                             from.SendLocalizedMessage(1041368); // You're fairly sure this is edible.
@@ -48,9 +64,14 @@ namespace Server.Custom.WeaponLeveling
                             item.OnSingleClick(from);
                         }
 
-                        if (item is BaseWeapon weapon)
+                        if (Core.AOS)
                         {
-                            ShowWeaponLevelInfo(from, weapon);
+                            from.PrivateOverheadMessage(MessageType.Emote, 0x3B2, 1041351, AffixType.Append, "  " + GetPriceFor(item).ToString(), "", from.NetState); // You guess the value of that item at:
+                        }
+
+                        if (item is BaseWeapon leveledWeapon)
+                        {
+                            ShowWeaponLevelInfo(from, leveledWeapon);
                         }
                     }
                     else
@@ -67,6 +88,26 @@ namespace Server.Custom.WeaponLeveling
                     from.SendLocalizedMessage(500353); // You are not certain...
                 }
             }
+
+            public static int GetPriceFor(Item item)
+            {
+                Type type = item.GetType();
+
+                if (GenericBuyInfo.BuyPrices.ContainsKey(type))
+                {
+                    return GenericBuyInfo.BuyPrices[item.GetType()] * item.Amount;
+                }
+
+                if (TypeCostCache == null)
+                    TypeCostCache = new Dictionary<Type, int>();
+
+                if (!TypeCostCache.ContainsKey(type))
+                    TypeCostCache[type] = Utility.RandomMinMax(2, 7);
+
+                return TypeCostCache[type];
+            }
+
+            public static Dictionary<Type, int> TypeCostCache { get; set; }
         }
 
         private static void ShowWeaponLevelInfo(Mobile from, BaseWeapon weapon)

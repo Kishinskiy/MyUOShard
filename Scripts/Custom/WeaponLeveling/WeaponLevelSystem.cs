@@ -23,7 +23,7 @@ namespace Server.Custom.WeaponLeveling
         public static Dictionary<Serial, WeaponProgressData> Weapons { get; private set; } = new Dictionary<Serial, WeaponProgressData>();
 
         // Порог убийств монстров одной группы для пробуждения Slayer на оружии
-        public const int KillsRequiredForSlayer = 5000;
+        public static int KillsRequiredForSlayer => Config.Get("WeaponLeveling.KillsRequiredForSlayer", 5000);
 
         public static void Configure()
         {

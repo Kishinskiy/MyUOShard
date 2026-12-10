@@ -9,7 +9,7 @@ namespace Server.Custom.WeaponLeveling
 {
     public class WeaponTemperingScroll : Item
     {
-        private const double MinBlacksmithy = 60.0;
+        private static readonly double MinBlacksmithy = Config.Get("WeaponLeveling.MinBlacksmithy", 60.0);
 
         [Constructable]
         public WeaponTemperingScroll() : base(0x14F0)
@@ -115,7 +115,10 @@ namespace Server.Custom.WeaponLeveling
             if (playerSkill < reqSkill)
                 return 0.0;
 
-            double chance = 0.05 + ((playerSkill - reqSkill) * 0.19);
+            double baseChance = Config.Get("WeaponLeveling.BaseSuccessChance", 0.05);
+            double perSkill = Config.Get("WeaponLeveling.SuccessChancePerSkill", 0.19);
+
+            double chance = baseChance + ((playerSkill - reqSkill) * perSkill);
             return Math.Min(1.0, Math.Max(0.0, chance));
         }
 
@@ -157,8 +160,8 @@ namespace Server.Custom.WeaponLeveling
                     return;
                 }
 
-                var data = WeaponLevelSystem.GetData(weapon, createIfMissing: true);
-                if (data.IsAwakened)
+                var existingData = WeaponLevelSystem.GetData(weapon, createIfMissing: false);
+                if (existingData != null && existingData.IsAwakened)
                 {
                     from.SendMessage(0x22, "Это оружие уже прошло ритуал закалки!");
                     return;
@@ -177,6 +180,14 @@ namespace Server.Custom.WeaponLeveling
                 // Считаем шанс успеха и тратим свиток при попытке
                 double successChance = GetSuccessChance(playerSkill, reqSkill);
                 _scroll.Delete();
+
+                // Данные создаём только в момент самой попытки, чтобы не плодить записи при неудачных проверках
+                var data = WeaponLevelSystem.GetData(weapon, createIfMissing: true);
+                if (data == null)
+                {
+                    from.SendMessage(0x22, "С этим оружием что-то не так, ритуал невозможен.");
+                    return;
+                }
 
                 if (Utility.RandomDouble() < successChance)
                 {

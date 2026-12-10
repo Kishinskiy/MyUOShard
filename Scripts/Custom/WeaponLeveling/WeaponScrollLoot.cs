@@ -8,9 +8,9 @@ namespace Server.Custom.WeaponLeveling
 {
     public static class WeaponScrollLoot
     {
-        // Настройки шансов выпадения
-        private const double ChampionDropChance = 0.25; // 25% с Чемпионов и Peerless-боссов
-        private const double HighBossDropChance = 0.05; // 5% с Парагонов и элитных монстров (Fame >= 15000)
+        // Настройки шансов выпадения (Config/WeaponLeveling.cfg)
+        private static readonly double ChampionDropChance = Config.Get("WeaponLeveling.ChampionDropChance", 0.25); // 25% с Чемпионов и Peerless-боссов
+        private static readonly double EliteDropChance = Config.Get("WeaponLeveling.EliteDropChance", 0.05); // 5% с Парагонов и элитных монстров (Fame >= 15000)
 
         public static void Initialize()
         {
@@ -39,7 +39,7 @@ namespace Server.Custom.WeaponLeveling
             // 2. Парагоны или очень сильные монстры (Драконы, Балроны, Древние Личи и т.д.)
             else if (victim.IsParagon || victim.Fame >= 15000)
             {
-                dropChance = HighBossDropChance;
+                dropChance = EliteDropChance;
             }
 
             if (dropChance > 0 && Utility.RandomDouble() < dropChance)
