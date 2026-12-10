@@ -107,6 +107,15 @@ namespace Server.Mobiles
             return (name != null && Insensitive.StartsWith(speech, name));
         }
 
+        public override void OnDoubleClick(Mobile from)
+        {
+            // Двойной клик по гильдмастеру: сначала пытаемся выдать/сдать квест ранговой системы
+            if (from is PlayerMobile pm && Server.Engines.Quests.GuildmasterQuestHook.HandleGuildmasterInteraction(pm, this))
+                return;
+
+            base.OnDoubleClick(from);
+        }
+
         public override bool HandlesOnSpeech(Mobile from)
         {
             if (from.InRange(this.Location, 2))

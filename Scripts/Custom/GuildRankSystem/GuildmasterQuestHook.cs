@@ -9,46 +9,16 @@ namespace Server.Engines.Quests
 {
     public static class GuildmasterQuestHook
     {
-        private static OnPacketReceive m_OriginalDoubleClickHandler;
-
-        public static void Initialize()
-        {
-            // Перехватываем стандартный пакет двойного клика (0x06) без правки ядра
-            PacketHandler handler = PacketHandlers.GetHandler(0x06);
-            if (handler != null)
-            {
-                m_OriginalDoubleClickHandler = handler.OnReceive;
-                PacketHandlers.Register(0x06, 5, true, OnDoubleClickPacket);
-            }
-        }
-
-        private static void OnDoubleClickPacket(NetState state, PacketReader pvSrc)
-        {
-            Mobile from = state.Mobile;
-            Serial serial = (Serial)pvSrc.ReadInt32();
-
-            // Если игрок дважды кликнул по любому наследнику BaseGuildmaster в радиусе 3 тайлов
-            if (from is PlayerMobile pm && serial.IsMobile)
-            {
-                Mobile target = World.FindMobile(serial);
-                if (target is BaseGuildmaster gm && pm.InRange(gm.Location, 3))
-                {
-                    if (HandleGuildmasterInteraction(pm, gm))
-                    {
-                        return; // Прерываем стандартный вызов
-                    }
-                }
-            }
-
-            // Во всех остальных случаях возвращаем управление стандартному обработчику ядра
-            pvSrc.Seek(1, System.IO.SeekOrigin.Begin);
-            m_OriginalDoubleClickHandler?.Invoke(state, pvSrc);
-        }
-
+        // ВАЖНО: раньше здесь перехватывался пакет 0x06, но его перезаписывают
+        // XmlSpawner2 (PacketHandlerOverrides) и BookshelfLoreSearch, поэтому
+        // вызов гильдмастера никогда не доходил до этого кода.
+        // Теперь точка входа — BaseGuildmaster.OnDoubleClick (см. BaseGuildmaster.cs).
         public static bool HandleGuildmasterInteraction(PlayerMobile pm, BaseGuildmaster gm)
         {
             if (pm == null || gm == null || pm.Quests == null)
                 return false;
+
+            XmlGuildQuestManager.EnsureLoaded();
 
             // 1. Проверяем активные XML-квесты игрока
             foreach (BaseQuest active in pm.Quests)

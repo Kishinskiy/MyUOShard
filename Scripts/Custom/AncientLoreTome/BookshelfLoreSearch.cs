@@ -31,23 +31,69 @@ namespace Server.Custom.VirtueQuests
             0x4C24, 0x4C25                                          // Дополнительные
         };
 
+        private static OnPacketReceive m_PreviousHandler;
+        private static OnPacketReceive m_Previous6017Handler;
+        private static bool m_Applied;
+
         public static void Initialize()
         {
+            // Пакет 0x06 перерегистрируют другие скрипты (XmlSpawner2 — через
+            // Timer.DelayCall, поэтому всегда после Initialize). Регистрируемся
+            // последними и вызываем предыдущий обработчик цепочкой, иначе наш
+            // клик по шкафу просто затирается.
+            Timer.DelayCall(TimeSpan.FromSeconds(1.0), ApplyOverrides);
+        }
+
+        private static void ApplyOverrides()
+        {
+            if (m_Applied)
+                return;
+
+            m_Applied = true;
+
+            PacketHandler handler = PacketHandlers.GetHandler(0x06);
+            if (handler != null)
+                m_PreviousHandler = handler.OnReceive;
+
             PacketHandlers.Register(0x06, 5, true, OnDoubleClickPacket);
+
+            // Современные клиенты (>= 6.0.1.7) используют отдельную таблицу 6017.
+            PacketHandler handler6017 = PacketHandlers.Get6017Handler(0x06);
+            if (handler6017 != null)
+                m_Previous6017Handler = handler6017.OnReceive;
+
+            PacketHandlers.Register6017(0x06, 5, true, OnDoubleClickPacket6017);
         }
 
         private static void OnDoubleClickPacket(NetState state, PacketReader pvSrc)
         {
+            HandleDoubleClick(state, pvSrc, m_PreviousHandler);
+        }
+
+        private static void OnDoubleClickPacket6017(NetState state, PacketReader pvSrc)
+        {
+            HandleDoubleClick(state, pvSrc, m_Previous6017Handler);
+        }
+
+        private static void HandleDoubleClick(NetState state, PacketReader pvSrc, OnPacketReceive previous)
+        {
             Mobile from = state.Mobile;
-            if (from == null || !from.Alive || from.Backpack == null)
+            if (from == null)
+            {
+                InvokePrevious(previous, state, pvSrc);
                 return;
+            }
 
             int rawInt = pvSrc.ReadInt32();
             Serial serial = (Serial)(rawInt & 0x7FFFFFFF);
             uint rawSerial = (uint)rawInt;
 
-            pvSrc.Seek(-4, System.IO.SeekOrigin.Current);
-            PacketHandlers.UseReq(state, pvSrc);
+            // Сначала отдаём клик штатному обработчику (ядро / XmlSpawner),
+            // чтобы не ломать обычное использование предметов.
+            InvokePrevious(previous, state, pvSrc);
+
+            if (!from.Alive || from.Backpack == null)
+                return;
 
             if (serial.IsItem)
             {
@@ -83,6 +129,17 @@ namespace Server.Custom.VirtueQuests
                     }
                 }
             }
+        }
+
+        private static void InvokePrevious(OnPacketReceive previous, NetState state, PacketReader pvSrc)
+        {
+            // Обработчики 0x06 ожидают курсор сразу после байта ID пакета.
+            pvSrc.Seek(1, System.IO.SeekOrigin.Begin);
+
+            if (previous != null)
+                previous(state, pvSrc);
+            else
+                PacketHandlers.UseReq(state, pvSrc);
         }
 
         private static bool IsBookcase(int itemID)

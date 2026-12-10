@@ -163,7 +163,7 @@
         <ExactRank>11</ExactRank>
         <GuildType>Any</GuildType>
         <ObjectiveType>HuntPoints</ObjectiveType>
-        <Amount>50000</Amount>
+        <Amount>3000</Amount>
         <SetRank>10</SetRank>
         <RewardGold>5000</RewardGold>
     </Quest>
@@ -175,7 +175,7 @@
         <ExactRank>10</ExactRank>
         <GuildType>Any</GuildType>
         <ObjectiveType>HuntPoints</ObjectiveType>
-        <Amount>80000</Amount>
+        <Amount>6000</Amount>
         <SetRank>9</SetRank>
         <RewardGold>10000</RewardGold>
     </Quest>
@@ -187,7 +187,7 @@
         <ExactRank>9</ExactRank>
         <GuildType>Any</GuildType>
         <ObjectiveType>HuntPoints</ObjectiveType>
-        <Amount>120000</Amount>
+        <Amount>11000</Amount>
         <SetRank>8</SetRank>
         <RewardGold>15000</RewardGold>
     </Quest>
@@ -199,7 +199,7 @@
         <ExactRank>8</ExactRank>
         <GuildType>Any</GuildType>
         <ObjectiveType>HuntPoints</ObjectiveType>
-        <Amount>180000</Amount>
+        <Amount>20000</Amount>
         <SetRank>7</SetRank>
         <RewardGold>20000</RewardGold>
     </Quest>
@@ -211,7 +211,7 @@
         <ExactRank>7</ExactRank>
         <GuildType>Any</GuildType>
         <ObjectiveType>HuntPoints</ObjectiveType>
-        <Amount>250000</Amount>
+        <Amount>35000</Amount>
         <SetRank>6</SetRank>
         <RemoveYoung>true</RemoveYoung>
         <RewardGold>30000</RewardGold>
@@ -224,7 +224,7 @@
         <ExactRank>6</ExactRank>
         <GuildType>Any</GuildType>
         <ObjectiveType>HuntPoints</ObjectiveType>
-        <Amount>350000</Amount>
+        <Amount>55000</Amount>
         <SetRank>5</SetRank>
         <RewardGold>50000</RewardGold>
     </Quest>
@@ -236,7 +236,7 @@
         <ExactRank>5</ExactRank>
         <GuildType>Any</GuildType>
         <ObjectiveType>HuntPoints</ObjectiveType>
-        <Amount>480000</Amount>
+        <Amount>80000</Amount>
         <SetRank>4</SetRank>
         <RewardGold>75000</RewardGold>
     </Quest>
@@ -256,7 +256,7 @@
             name="Dark Father (Doom)"
             amount="1"
         />
-        <Objective type="HuntPoints" amount="620000" />
+        <Objective type="HuntPoints" amount="110000" />
 
         <SetRank>3</SetRank>
         <RewardGold>100000</RewardGold>
@@ -276,7 +276,7 @@
             name="Minax's Sandals"
             amount="1"
         />
-        <Objective type="HuntPoints" amount="800000" />
+        <Objective type="HuntPoints" amount="150000" />
 
         <SetRank>2</SetRank>
         <RewardGold>150000</RewardGold>
@@ -295,8 +295,7 @@
                 name="Stygian Dragon"
                 amount="1"
         />
-        <ObjectiveType>HuntPoints</ObjectiveType>
-        <Amount>100000</Amount>
+        <Objective type="HuntPoints" amount="200000" />
         <SetRank>1</SetRank>
         <RewardGold>250000</RewardGold>
     </Quest>

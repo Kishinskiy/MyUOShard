@@ -11,6 +11,7 @@ namespace Server.Engines.Quests
     {
         private static readonly string SaveDir = Path.Combine(Core.BaseDirectory, "Saves", "GuildQuests");
         private static readonly string SavePath = Path.Combine(SaveDir, "ActiveGuildQuests.xml");
+        private static readonly string RanksPath = Path.Combine(SaveDir, "PlayerRanks.xml");
 
         // Хранит время последней сдачи рангового квеста (Serial игрока -> Время UTC)
         private static readonly Dictionary<int, DateTime> RankCooldowns = new Dictionary<int, DateTime>();
@@ -24,6 +25,7 @@ namespace Server.Engines.Quests
         public static void Initialize()
         {
             Timer.DelayCall(TimeSpan.Zero, LoadActiveQuests);
+            Timer.DelayCall(TimeSpan.Zero, LoadRanks);
         }
 
         public static void SetRankCooldown(PlayerMobile pm)
@@ -31,6 +33,10 @@ namespace Server.Engines.Quests
             if (pm != null)
             {
                 RankCooldowns[pm.Serial.Value] = DateTime.UtcNow + RankQuestCooldown;
+
+                // Ранг мог только что измениться — сразу сохраняем его,
+                // чтобы перезапуск сервера не откатил игрока на "Без ранга".
+                SaveRanks();
             }
         }
 
@@ -53,6 +59,72 @@ namespace Server.Engines.Quests
         private static void OnWorldSave(WorldSaveEventArgs e)
         {
             SaveActiveQuests();
+            SaveRanks();
+        }
+
+        public static void SaveRanks()
+        {
+            try
+            {
+                if (!Directory.Exists(SaveDir))
+                    Directory.CreateDirectory(SaveDir);
+
+                XElement root = new XElement("PlayerRanks");
+
+                foreach (Mobile m in World.Mobiles.Values)
+                {
+                    if (m is PlayerMobile pm)
+                    {
+                        root.Add(new XElement("Rank",
+                            new XAttribute("serial", pm.Serial.Value),
+                            new XAttribute("value", pm.QuestGuildRank)
+                        ));
+                    }
+                }
+
+                XDocument doc = new XDocument(new XDeclaration("1.0", "utf-8", "yes"), root);
+                doc.Save(RanksPath);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[GuildRankSystem] Ошибка сохранения PlayerRanks.xml: {ex.Message}");
+            }
+        }
+
+        public static void LoadRanks()
+        {
+            if (!File.Exists(RanksPath))
+                return;
+
+            try
+            {
+                XDocument doc = XDocument.Load(RanksPath);
+                if (doc.Root == null)
+                    return;
+
+                int restored = 0;
+
+                foreach (XElement rankEl in doc.Root.Elements("Rank"))
+                {
+                    int serialVal = (int?)rankEl.Attribute("serial") ?? 0;
+                    int value = (int?)rankEl.Attribute("value") ?? 11;
+
+                    if (serialVal <= 0)
+                        continue;
+
+                    if (World.FindMobile((Serial)serialVal) is PlayerMobile pm && !pm.Deleted)
+                    {
+                        pm.QuestGuildRank = value;
+                        restored++;
+                    }
+                }
+
+                Console.WriteLine($"[GuildRankSystem] Восстановлено рангов игроков: {restored}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[GuildRankSystem] Ошибка загрузки PlayerRanks.xml: {ex.Message}");
+            }
         }
 
         public static void SaveActiveQuests()
