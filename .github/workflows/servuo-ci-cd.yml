@@ -84,7 +84,7 @@ jobs:
           bins="$RUNNER_TEMP/servuo-binaries"
           mkdir -p "$bins"
 
-          required=(ServUO.exe Scripts.dll Settings.dll Server.dll)
+          required=(ServUO.exe Scripts.dll Ultima.dll)
           for file in "${required[@]}"; do
             if [[ ! -s "$file" ]]; then
               echo "Required build output is missing or empty: $file" >&2
@@ -110,7 +110,7 @@ jobs:
     name: Deploy production
     needs: [changes, build]
     # Запускается всегда, даже если build был пропущен (skipped)
-    if: always() && github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (needs.build.result == 'success' || needs.build.result == 'skipped')
+    if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (needs.build.result == 'success' || needs.build.result == 'skipped')
     runs-on: ubuntu-latest
     environment: prod
     steps:
