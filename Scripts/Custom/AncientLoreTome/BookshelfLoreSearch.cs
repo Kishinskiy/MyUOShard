@@ -10,15 +10,15 @@ namespace Server.Custom.VirtueQuests
 {
     public static class BookshelfLoreSearch
     {
-        // Кулдаун на обыск одного и того же шкафа (2 часа)
-        private static readonly TimeSpan SearchCooldown = TimeSpan.FromHours(2.0);
+        // Настройки (Config/AncientLoreTome.cfg)
+        private static readonly TimeSpan SearchCooldown = TimeSpan.FromHours(Config.Get("AncientLoreTome.SearchCooldownHours", 2.0));
 
         // Базовые шансы для разных локаций
-        private const double BaseWorldChance = 0.02;      // 2% — обычные дома NPC и дикие земли
-        private const double TownChance = 0.03;           // 3% — обычные города
-        private const double LibraryChance = 0.08;        // 8% — знаменитые библиотеки (Мунглоу, Британия)
-        private const double DungeonChance = 0.15;        // 15% — подземелья (Данжи)
-        private const double FeluccaBonus = 0.05;         // +5% бонус за опасность мира Felucca
+        private static readonly double BaseWorldChance = Config.Get("AncientLoreTome.BaseWorldChance", 0.02);      // 2% — обычные дома NPC и дикие земли
+        private static readonly double TownChance = Config.Get("AncientLoreTome.TownChance", 0.03);               // 3% — обычные города
+        private static readonly double LibraryChance = Config.Get("AncientLoreTome.LibraryChance", 0.08);          // 8% — знаменитые библиотеки (Мунглоу, Британия)
+        private static readonly double DungeonChance = Config.Get("AncientLoreTome.DungeonChance", 0.15);         // 15% — подземелья (Данжи)
+        private static readonly double FeluccaBonus = Config.Get("AncientLoreTome.FeluccaBonus", 0.05);           // +5% бонус за опасность мира Felucca
 
         private static readonly Dictionary<string, DateTime> m_SearchedShelves = new Dictionary<string, DateTime>();
 

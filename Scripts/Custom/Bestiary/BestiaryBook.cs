@@ -94,30 +94,34 @@ namespace Server.Custom.Bestiary
             {
                 string pageToOpen = null;
 
-                // Проверяем, читал ли этот игрок конкретно эту книгу ранее
-                if (!string.IsNullOrEmpty(m_TargetMonsterType) && !m_Readers.Contains(pm.Serial))
+                if (!string.IsNullOrEmpty(m_TargetMonsterType))
                 {
-                    m_Readers.Add(pm.Serial);
+                    // Всегда открываем раздел именно этого монстра, даже при повторном чтении
+                    pageToOpen = m_TargetMonsterType;
 
-                    var knowledge = BestiarySystem.GetKnowledge(pm, m_TargetMonsterType, create: true);
-                    if (knowledge != null)
+                    // Бонус знаний выдаётся только при первом прочтении этой книги игроком
+                    if (!m_Readers.Contains(pm.Serial))
                     {
-                        double oldVal = knowledge.SkillValue;
-                        knowledge.SkillValue = Math.Min(knowledge.SkillCap, Math.Round(knowledge.SkillValue + m_KnowledgeBonus, 1));
-                        double gained = Math.Round(knowledge.SkillValue - oldVal, 1);
+                        m_Readers.Add(pm.Serial);
 
-                        if (gained > 0)
+                        var knowledge = BestiarySystem.GetKnowledge(pm, m_TargetMonsterType, create: true);
+                        if (knowledge != null)
                         {
-                            pm.PlaySound(0x1F7);
-                            pm.FixedParticles(0x375A, 9, 20, 5016, EffectLayer.Waist);
-                            pm.SendMessage(0x44, $"[Бестиарий] Вы изучили заметки о существе [{m_TargetMonsterDisplayName}] (+{gained:F1}%)! Текущее знание: {knowledge.SkillValue:F1}%.");
-                        }
-                        else
-                        {
-                            pm.SendMessage(0x3B2, $"[Бестиарий] Вы пролистали трактат о [{m_TargetMonsterDisplayName}], но уже знаете об этом существе всё (100.0%).");
-                        }
+                            double oldVal = knowledge.SkillValue;
+                            knowledge.SkillValue = Math.Min(knowledge.SkillCap, Math.Round(knowledge.SkillValue + m_KnowledgeBonus, 1));
+                            double gained = Math.Round(knowledge.SkillValue - oldVal, 1);
 
-                        pageToOpen = m_TargetMonsterType;
+                            if (gained > 0)
+                            {
+                                pm.PlaySound(0x1F7);
+                                pm.FixedParticles(0x375A, 9, 20, 5016, EffectLayer.Waist);
+                                pm.SendMessage(0x44, $"[Бестиарий] Вы изучили заметки о существе [{m_TargetMonsterDisplayName}] (+{gained:F1}%)! Текущее знание: {knowledge.SkillValue:F1}%.");
+                            }
+                            else
+                            {
+                                pm.SendMessage(0x3B2, $"[Бестиарий] Вы пролистали трактат о [{m_TargetMonsterDisplayName}], но уже знаете об этом существе всё ({knowledge.SkillCap:F1}%).");
+                            }
+                        }
                     }
                 }
 

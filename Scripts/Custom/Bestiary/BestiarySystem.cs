@@ -22,6 +22,11 @@ namespace Server.Custom.Bestiary
 
         public const double MaxKnowledgeSkill = 100.0;
 
+        // Настройки (Config/Bestiary.cfg)
+        public static readonly double DamageBonusAtMax = Config.Get("Bestiary.DamageBonusAtMax", 0.25);
+        public static readonly double GoldBonusAtMax = Config.Get("Bestiary.GoldBonusAtMax", 0.30);
+        public static readonly double RareDropChanceAtMax = Config.Get("Bestiary.RareDropChanceAtMax", 0.15);
+
         public static void Configure()
         {
             EventSink.WorldSave += OnSave;
@@ -65,7 +70,7 @@ namespace Server.Custom.Bestiary
             if (k == null || k.SkillValue <= 0.0)
                 return 1.0;
 
-            return 1.0 + ((k.SkillValue / 100.0) * 0.25);
+            return 1.0 + ((k.SkillValue / MaxKnowledgeSkill) * DamageBonusAtMax);
         }
 
         // Бонус золота: до +30% на 100.0 (по 0.30% за каждый 1.0 изучения)
@@ -75,7 +80,7 @@ namespace Server.Custom.Bestiary
             if (k == null || k.SkillValue <= 0.0)
                 return 1.0;
 
-            return 1.0 + ((k.SkillValue / 100.0) * 0.30);
+            return 1.0 + ((k.SkillValue / MaxKnowledgeSkill) * GoldBonusAtMax);
         }
 
         // Шанс редкого трофея: до +15% на 100.0
@@ -85,7 +90,7 @@ namespace Server.Custom.Bestiary
             if (k == null || k.SkillValue <= 0.0)
                 return 0.0;
 
-            return (k.SkillValue / 100.0) * 0.15;
+            return (k.SkillValue / MaxKnowledgeSkill) * RareDropChanceAtMax;
         }
 
         private static void OnSave(WorldSaveEventArgs e)

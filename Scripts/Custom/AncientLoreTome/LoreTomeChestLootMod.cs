@@ -1,11 +1,16 @@
 using System;
 using Server;
+using Server.Items;
 using Server.Mobiles;
 
 namespace Server.Custom.VirtueQuests
 {
 	public static class LoreTomeDropMod
 	{
+		// Настройки (Config/AncientLoreTome.cfg)
+		private static readonly double ChampionDropChance = Config.Get("AncientLoreTome.ChampionDropChance", 0.50);
+		private static readonly double ParagonDropChance = Config.Get("AncientLoreTome.ParagonDropChance", 0.15);
+
 		public static void Initialize()
 		{
 			EventSink.CreatureDeath += OnCreatureDeath;
@@ -13,22 +18,26 @@ namespace Server.Custom.VirtueQuests
 
 		private static void OnCreatureDeath(CreatureDeathEventArgs e)
 		{
-			if (e.Creature is BaseChampion || e.Creature is BasePeerless)
-			{
-				// 50% шанс выпадения неизученного фолианта с Чемпиона или Пирлесс-босса
-				if (e.Corpse != null && Utility.RandomDouble() < 0.50)
-				{
-					e.Corpse.DropItem(new AncientLoreTome());
-				}
-			}
+			BaseCreature victim = e.Creature as BaseCreature;
+			Container corpse = e.Corpse;
 
-			// 2. Парагоны (например, шанс 15%)
-			else if (e.Creature is BaseCreature bc && bc.IsParagon)
+			if (victim == null || corpse == null || corpse.Deleted)
+				return;
+
+			// Не даём фолианты с призванных, подконтрольных и благословлённых существ
+			if (victim.Blessed || victim.Controlled || victim.Summoned)
+				return;
+
+			if (victim is BaseChampion || victim is BasePeerless)
 			{
-				if (Utility.RandomDouble() < 0.15)
-				{
-					e.Corpse.DropItem(new AncientLoreTome());
-				}
+				// Шанс выпадения неизученного фолианта с Чемпиона или Пирлесс-босса
+				if (Utility.RandomDouble() < ChampionDropChance)
+					corpse.DropItem(new AncientLoreTome());
+			}
+			else if (victim.IsParagon)
+			{
+				if (Utility.RandomDouble() < ParagonDropChance)
+					corpse.DropItem(new AncientLoreTome());
 			}
 		}
 	}

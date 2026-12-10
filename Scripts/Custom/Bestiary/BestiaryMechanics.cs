@@ -11,6 +11,20 @@ namespace Server.Custom.Bestiary
 {
     public static class BestiaryMechanics
     {
+        // Настройки (Config/Bestiary.cfg)
+        private static readonly double BookDropChanceMin = Config.Get("Bestiary.BookDropChanceMin", 0.01);
+        private static readonly double BookDropChanceMax = Config.Get("Bestiary.BookDropChanceMax", 0.10);
+        private static readonly double BookDropParagonBonus = Config.Get("Bestiary.BookDropParagonBonus", 0.03);
+        private static readonly double BookTargetedChance = Config.Get("Bestiary.BookTargetedChance", 0.40);
+        private static readonly double BookBonusHigh = Config.Get("Bestiary.BookBonusHigh", 15.0);
+        private static readonly double BookBonusMid = Config.Get("Bestiary.BookBonusMid", 10.0);
+        private static readonly double BookBonusLow = Config.Get("Bestiary.BookBonusLow", 7.5);
+
+        internal static readonly double ResearchScrollBonus = Config.Get("Bestiary.ResearchScrollBonus", 5.0);
+        internal static readonly double ResearchScrollMinKnowledge = Config.Get("Bestiary.ResearchScrollMinKnowledge", 25.0);
+        internal static readonly double ResearchScrollInscriptionRequired = Config.Get("Bestiary.ResearchScrollInscriptionRequired", 50.0);
+        internal static readonly int ResearchScrollManaCost = Config.Get("Bestiary.ResearchScrollManaCost", 15);
+
         public static void Initialize()
         {
             EventSink.CreatureDeath += OnCreatureDeath;
@@ -159,21 +173,21 @@ namespace Server.Custom.Bestiary
 
         private static void TryDropBestiaryBook(Mobile killer, BaseCreature victim, Container corpse)
         {
-	        double dropChance = Math.Min(0.10, Math.Max(0.01, victim.Fame / 150000.0));
+	        double dropChance = Math.Min(BookDropChanceMax, Math.Max(BookDropChanceMin, victim.Fame / 150000.0));
 
 	        if (victim.IsParagon)
-		        dropChance += 0.03;
+		        dropChance += BookDropParagonBonus;
 
 	        if (Utility.RandomDouble() < dropChance)
 	        {
 		        BestiaryBook book;
 
-		        // С шансом 40% книга посвящена именно побежденному виду монстра, иначе — случайному существу из мира
-		        if (Utility.RandomDouble() < 0.40)
+		        // С шансом BookTargetedChance книга посвящена именно побежденному виду монстра, иначе — случайному существу из мира
+		        if (Utility.RandomDouble() < BookTargetedChance)
 		        {
 			        string typeName = victim.GetType().Name;
 			        string displayName = !string.IsNullOrEmpty(victim.Name) ? victim.Name : typeName;
-			        double bonus = victim.Fame >= 15000 ? 15.0 : (victim.Fame >= 5000 ? 10.0 : 7.5);
+			        double bonus = victim.Fame >= 15000 ? BookBonusHigh : (victim.Fame >= 5000 ? BookBonusMid : BookBonusLow);
 			        book = new BestiaryBook(typeName, displayName, bonus);
 		        }
 		        else
@@ -273,13 +287,13 @@ namespace Server.Custom.Bestiary
             AddLabel(400, y, 0x3B2, $"Повержено особей: {entry.Value.Kills}");
             y += 30;
 
-            double dmgBonus = (skill / 100.0) * 25.0;
-            double goldBonus = (skill / 100.0) * 30.0;
-            double dropBonus = (skill / 100.0) * 15.0;
+            double dmgBonus = (skill / BestiarySystem.MaxKnowledgeSkill) * BestiarySystem.DamageBonusAtMax * 100.0;
+            double goldBonus = (skill / BestiarySystem.MaxKnowledgeSkill) * BestiarySystem.GoldBonusAtMax * 100.0;
+            double dropBonus = (skill / BestiarySystem.MaxKnowledgeSkill) * BestiarySystem.RareDropChanceAtMax * 100.0;
 
             AddLabel(400, y, 0x35, "Ваши бонусы против вида:");
             y += 22;
-            AddLabel(410, y, 0x481, $"• Урон: +{dmgBonus:F1}%");
+            AddLabel(410, y, 0x481, $"• Урон оружием: +{dmgBonus:F1}%");
             y += 20;
             AddLabel(410, y, 0x481, $"• Золото в добыче: +{goldBonus:F1}%");
             y += 20;
@@ -316,15 +330,17 @@ namespace Server.Custom.Bestiary
                 }
 
                 sample.Delete();
-                if (skill >= 25.0)
-                {
-	                AddButton(400, 385, 4005, 4007, 50, GumpButtonType.Reply, 0);
-	                AddLabel(435, 387, 0x35, "Переписать на свиток (+5.0%)");
-                }
-                else
-                {
-	                AddHtml(400, 382, 255, 35, "<BASEFONT COLOR=#777777>[Копирование на свиток доступно с 25.0%]</BASEFONT>", false, false);
-                }
+            }
+
+            // Кнопка переписывания не зависит от возможности создать образец существа
+            if (skill >= BestiaryMechanics.ResearchScrollMinKnowledge)
+            {
+                AddButton(400, 385, 4005, 4007, 50, GumpButtonType.Reply, 0);
+                AddLabel(435, 387, 0x35, $"Переписать на свиток (+{BestiaryMechanics.ResearchScrollBonus:F1}%)");
+            }
+            else
+            {
+                AddHtml(400, 382, 255, 35, $"<BASEFONT COLOR=#777777>[Копирование на свиток доступно с {BestiaryMechanics.ResearchScrollMinKnowledge:F1}%]</BASEFONT>", false, false);
             }
         }
 
@@ -373,21 +389,21 @@ namespace Server.Custom.Bestiary
         private static void TryCraftResearchScroll(PlayerMobile pm, string monsterType)
         {
 	        var knowledge = BestiarySystem.GetKnowledge(pm, monsterType, create: false);
-	        if (knowledge == null || knowledge.SkillValue < 25.0)
+	        if (knowledge == null || knowledge.SkillValue < BestiaryMechanics.ResearchScrollMinKnowledge)
 	        {
-		        pm.SendMessage(0x22, "Недостаточно знаний об этом существе (требуется минимум 25.0%).");
+		        pm.SendMessage(0x22, $"Недостаточно знаний об этом существе (требуется минимум {BestiaryMechanics.ResearchScrollMinKnowledge:F1}%).");
 		        return;
 	        }
 
-	        if (pm.Skills[SkillName.Inscribe].Value < 50.0)
+	        if (pm.Skills[SkillName.Inscribe].Value < BestiaryMechanics.ResearchScrollInscriptionRequired)
 	        {
-		        pm.SendMessage(0x22, "Для переписывания научных трактатов требуется навык Inscription не ниже 50.0.");
+		        pm.SendMessage(0x22, $"Для переписывания научных трактатов требуется навык Inscription не ниже {BestiaryMechanics.ResearchScrollInscriptionRequired:F1}.");
 		        return;
 	        }
 
-	        if (pm.Mana < 15)
+	        if (pm.Mana < BestiaryMechanics.ResearchScrollManaCost)
 	        {
-		        pm.SendMessage(0x22, "Недостаточно маны для переписывания трактата (требуется 15 Mana).");
+		        pm.SendMessage(0x22, $"Недостаточно маны для переписывания трактата (требуется {BestiaryMechanics.ResearchScrollManaCost} Mana).");
 		        return;
 	        }
 
@@ -397,14 +413,14 @@ namespace Server.Custom.Bestiary
 		        return;
 	        }
 
-	        pm.Mana -= 15;
+	        pm.Mana -= BestiaryMechanics.ResearchScrollManaCost;
 
 	        // Шанс успеха от 50% (при 50.0 Inscription) до 100% (при 100.0 Inscription)
 	        double successChance = Math.Min(1.0, pm.Skills[SkillName.Inscribe].Value / 100.0);
 	        if (Utility.RandomDouble() <= successChance)
 	        {
 		        pm.PlaySound(0x249);
-		        var scroll = new BestiaryResearchScroll(monsterType, 5.0);
+		        var scroll = new BestiaryResearchScroll(monsterType, BestiaryMechanics.ResearchScrollBonus);
 		        pm.AddToBackpack(scroll);
 		        pm.SendMessage(0x44, $"Вы аккуратно переписали свои наблюдения и создали «{scroll.Name}»!");
 	        }

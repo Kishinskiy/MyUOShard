@@ -165,6 +165,17 @@ namespace Server.Custom.VirtueQuests
             }
         }
 
+        public override void OnDelete()
+        {
+            if (m_StudyTimer != null)
+            {
+                m_StudyTimer.Stop();
+                m_StudyTimer = null;
+            }
+
+            base.OnDelete();
+        }
+
         public override void Serialize(GenericWriter writer)
         {
             base.Serialize(writer);

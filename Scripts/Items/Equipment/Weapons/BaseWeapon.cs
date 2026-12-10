@@ -3913,17 +3913,27 @@ namespace Server.Items
 
 		public virtual int ComputeDamage(Mobile attacker, Mobile defender)
 		{
+			int damage;
+
 			if (Core.AOS)
 			{
-				return ComputeDamageAOS(attacker, defender);
+				damage = ComputeDamageAOS(attacker, defender);
+			}
+			else
+			{
+				damage = (int)ScaleDamageOld(attacker, GetBaseDamage(attacker), true);
+
+				// pre-AOS, halve damage if the defender is a player or the attacker is not a player
+				if (defender is PlayerMobile || !(attacker is PlayerMobile))
+				{
+					damage = (int)(damage / 2.0);
+				}
 			}
 
-			int damage = (int)ScaleDamageOld(attacker, GetBaseDamage(attacker), true);
-
-			// pre-AOS, halve damage if the defender is a player or the attacker is not a player
-			if (defender is PlayerMobile || !(attacker is PlayerMobile))
+			// Бонус бестиария: знания об анатомии вида усиливают урон по нему
+			if (attacker != null && defender is BaseCreature bc && !bc.Deleted)
 			{
-				damage = (int)(damage / 2.0);
+				damage = Math.Max(1, (int)Math.Ceiling(damage * Server.Custom.Bestiary.BestiarySystem.GetDamageBonusMultiplier(attacker, bc)));
 			}
 
 			return damage;

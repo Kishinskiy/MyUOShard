@@ -10,9 +10,67 @@ namespace Server.Custom.VirtueQuests
 {
     public static class VirtueLoreResearchMod
     {
+        private static SkillUseCallback m_VanillaEvalInt;
+
         public static void Initialize()
         {
             Server.Commands.CommandSystem.Register("TestLore", AccessLevel.GameMaster, new Server.Commands.CommandEventHandler(TestLore_OnCommand));
+
+            // Ванильный EvalInt регистрируется при загрузке скриптов; хукаемся после неё,
+            // чтобы не потерять стандартное поведение оценки мобильных целей.
+            Timer.DelayCall(TimeSpan.FromSeconds(1.0), HookEvalInt);
+        }
+
+        private static void HookEvalInt()
+        {
+            SkillInfo info = SkillInfo.Table[(int)SkillName.EvalInt];
+
+            if (info.Callback == OnEvalIntUse)
+                return;
+
+            m_VanillaEvalInt = info.Callback;
+            info.Callback = OnEvalIntUse;
+        }
+
+        private static TimeSpan OnEvalIntUse(Mobile from)
+        {
+            TimeSpan delay = TimeSpan.FromSeconds(1.0);
+
+            if (m_VanillaEvalInt != null)
+            {
+                // Ванильный обработчик сам создаёт свою цель и отправляет сообщение
+                delay = m_VanillaEvalInt(from);
+            }
+            else
+            {
+                from.SendLocalizedMessage(500906); // What do you wish to evaluate?
+            }
+
+            // Запоминаем созданную ванильную цель и оборачиваем её своей,
+            // чтобы сначала обработать книги/фолианты, а остальное отдать ядру.
+            Target vanillaTarget = from.Target;
+            from.Target = new LoreEvalTarget(vanillaTarget);
+
+            return delay;
+        }
+
+        private class LoreEvalTarget : Target
+        {
+            private readonly Target m_VanillaTarget;
+
+            public LoreEvalTarget(Target vanillaTarget) : base(8, false, TargetFlags.None)
+            {
+                m_VanillaTarget = vanillaTarget;
+            }
+
+            protected override void OnTarget(Mobile from, object targeted)
+            {
+                if (OnEvaluateTarget(from, targeted))
+                    return;
+
+                if (m_VanillaTarget != null)
+                    m_VanillaTarget.Invoke(from, targeted);
+            }
         }
 
         public static bool OnEvaluateTarget(Mobile from, object targeted)
