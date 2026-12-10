@@ -1681,7 +1681,14 @@ namespace Server.Mobiles
             }
 
             base.OnBeforeSpawn(location, m);
+
+            // Соло-баланс: здоровье и запас маны применяются после конвертации в парагона
+            Server.Custom.SoloBalanceHealth.ApplySpawnScaling(this);
         }
+
+        internal bool SoloBalanceScaled { get; set; }
+
+        internal bool? SoloBalanceIsBoss { get; set; }
 
         public override ApplyPoisonResult ApplyPoison(Mobile from, Poison poison)
         {
@@ -2066,7 +2073,9 @@ namespace Server.Mobiles
         }
 
         public virtual void AlterSpellDamageTo(Mobile to, ref int damage)
-        { }
+        {
+            Server.Custom.SoloBalanceHealth.ScaleOutgoingDamage(this, to, ref damage);
+        }
 
         public virtual void AlterMeleeDamageFrom(Mobile from, ref int damage)
         {
@@ -2095,6 +2104,8 @@ namespace Server.Mobiles
         {
             if (m_TempDamageBonus > 0 && TastyTreat.UnderInfluence(this))
                 damage += damage / m_TempDamageBonus;
+
+            Server.Custom.SoloBalanceHealth.ScaleOutgoingDamage(this, to, ref damage);
         }
         #endregion
 
@@ -6966,6 +6977,8 @@ namespace Server.Mobiles
         public override void OnHeal(ref int amount, Mobile from)
         {
             base.OnHeal(ref amount, from);
+
+            Server.Custom.SoloBalanceHealth.ScalePassiveHeal(this, from, ref amount);
 
             if (from == null)
                 return;

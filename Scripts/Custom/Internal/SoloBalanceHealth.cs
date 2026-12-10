@@ -7,7 +7,45 @@ namespace Server.Custom
 {
     public static class SoloBalanceHealth
     {
+        private static RegenRateHandler m_VanillaHitsRegen;
+        private static RegenRateHandler m_VanillaManaRegen;
+
         public static bool Enabled => Config.Get("SoloBalance.Enabled", true);
+
+        // Подключаемся после RegenRates.Configure (у него CallPriority(10)),
+        // чтобы обернуть штатные обработчики регенерации, а не перезаписать их.
+        [CallPriority(100)]
+        public static void Configure()
+        {
+            if (!Enabled)
+                return;
+
+            if (Mobile.HitsRegenRateHandler != null && Mobile.HitsRegenRateHandler != (RegenRateHandler)OnHitsRegenRate)
+            {
+                m_VanillaHitsRegen = Mobile.HitsRegenRateHandler;
+                Mobile.HitsRegenRateHandler = OnHitsRegenRate;
+            }
+
+            if (Mobile.ManaRegenRateHandler != null && Mobile.ManaRegenRateHandler != (RegenRateHandler)OnManaRegenRate)
+            {
+                m_VanillaManaRegen = Mobile.ManaRegenRateHandler;
+                Mobile.ManaRegenRateHandler = OnManaRegenRate;
+            }
+        }
+
+        private static TimeSpan OnHitsRegenRate(Mobile m)
+        {
+            TimeSpan original = m_VanillaHitsRegen != null ? m_VanillaHitsRegen(m) : Mobile.DefaultHitsRate;
+
+            return m is BaseCreature bc ? ScaleHitsRegen(bc, original) : original;
+        }
+
+        private static TimeSpan OnManaRegenRate(Mobile m)
+        {
+            TimeSpan original = m_VanillaManaRegen != null ? m_VanillaManaRegen(m) : Mobile.DefaultManaRate;
+
+            return m is BaseCreature bc ? ScaleManaRegen(bc, original) : original;
+        }
 
         // Здоровье
         public static double BossHealthMultiplier => Config.Get("SoloBalance.BossHealthMultiplier", 0.25);
@@ -34,6 +72,16 @@ namespace Server.Custom
             if (bc == null)
                 return false;
 
+            // Классификация фиксируется при спавне, чтобы уменьшенное здоровье
+            // не переводило босса в разряд обычных существ.
+            if (bc.SoloBalanceIsBoss.HasValue)
+                return bc.SoloBalanceIsBoss.Value;
+
+            return IsBossCore(bc, hitsRef);
+        }
+
+        private static bool IsBossCore(BaseCreature bc, int hitsRef = 0)
+        {
             int hits = hitsRef > 0 ? hitsRef : bc.HitsMax;
 
             return bc is BaseChampion
@@ -41,6 +89,33 @@ namespace Server.Custom
                 || bc.Fame >= 20000
                 || hits >= 5000
                 || bc.GetType().Name.IndexOf("Boss", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        // Масштабирование характеристик при спавне (здоровье и запас маны)
+        public static void ApplySpawnScaling(BaseCreature bc)
+        {
+            if (!IsValidTarget(bc) || bc.SoloBalanceScaled)
+                return;
+
+            bc.SoloBalanceScaled = true;
+
+            int originalHits = bc.HitsMaxSeed > 0 ? bc.HitsMaxSeed : bc.HitsMax;
+            bc.SoloBalanceIsBoss = IsBossCore(bc, originalHits);
+
+            int scaledHits = ScaleHits(bc, originalHits);
+
+            if (scaledHits > 0 && scaledHits != originalHits)
+            {
+                bc.SetHits(scaledHits);
+            }
+
+            int originalMana = bc.ManaMaxSeed > 0 ? bc.ManaMaxSeed : bc.ManaMax;
+            int scaledMana = ScaleMana(bc, originalMana);
+
+            if (scaledMana != originalMana)
+            {
+                bc.SetMana(scaledMana);
+            }
         }
 
         // 1. Масштабирование здоровья при спавне
@@ -80,11 +155,11 @@ namespace Server.Custom
             damage = Math.Max(1, (int)Math.Round(damage * multiplier));
         }
 
-        // 3. Замедление регенерации здоровья
-        public static int ScaleHitsRegen(BaseCreature bc, int originalRegen)
+        // 3. Замедление регенерации здоровья (интервал между тиками)
+        public static TimeSpan ScaleHitsRegen(BaseCreature bc, TimeSpan originalRate)
         {
-            if (!IsValidTarget(bc) || originalRegen <= 0)
-                return originalRegen;
+            if (!IsValidTarget(bc) || originalRate <= TimeSpan.Zero)
+                return originalRate;
 
             double multiplier = RegularRegenMultiplier;
 
@@ -93,7 +168,20 @@ namespace Server.Custom
             else if (bc.IsParagon)
                 multiplier = ParagonRegenMultiplier;
 
-            return (int)Math.Round(originalRegen * multiplier);
+            return ScaleRegenDelay(originalRate, multiplier);
+        }
+
+        private static TimeSpan ScaleRegenDelay(TimeSpan originalRate, double multiplier)
+        {
+            if (multiplier <= 0.0)
+            {
+                // 0.0 в конфиге означает «отключить регенерацию»
+                return TimeSpan.FromDays(365.0);
+            }
+
+            long ticks = (long)Math.Round(originalRate.Ticks / multiplier);
+
+            return ticks > 0 ? TimeSpan.FromTicks(ticks) : originalRate;
         }
 
         // Пассивное восстановление здоровья (тики регена и самолечение)
@@ -131,11 +219,11 @@ namespace Server.Custom
         public static double ParagonManaPoolMultiplier => Config.Get("SoloBalance.ParagonManaPoolMultiplier", 0.50);
         public static double RegularManaPoolMultiplier => Config.Get("SoloBalance.RegularManaPoolMultiplier", 0.75);
 		
-        // 5. Замедление регенерации маны
-        public static int ScaleManaRegen(BaseCreature bc, int originalRegen)
+        // 5. Замедление регенерации маны (интервал между тиками)
+        public static TimeSpan ScaleManaRegen(BaseCreature bc, TimeSpan originalRate)
         {
-            if (!IsValidTarget(bc) || originalRegen <= 0)
-                return originalRegen;
+            if (!IsValidTarget(bc) || originalRate <= TimeSpan.Zero)
+                return originalRate;
 		
             double multiplier = RegularManaRegenMultiplier;
 		
@@ -144,7 +232,7 @@ namespace Server.Custom
             else if (bc.IsParagon)
                 multiplier = ParagonManaRegenMultiplier;
 		
-            return (int)Math.Round(originalRegen * multiplier);
+            return ScaleRegenDelay(originalRate, multiplier);
         }
 		
         // 6. Уменьшение максимального запаса маны при спавне
