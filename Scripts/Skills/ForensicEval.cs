@@ -38,6 +38,14 @@ namespace Server.SkillHandlers
 
             protected override void OnTarget(Mobile from, object target)
             {
+                // Расследовательские объекты AncientLoreTome обрабатываются
+                // до стандартной логики осмотра трупов и сундуков.
+                if (target is Server.Custom.Investigation.IInvestigatable clue)
+                {
+                    clue.OnInvestigate(from, SkillName.Forensics);
+                    return;
+                }
+
                 double skill = from.Skills[SkillName.Forensics].Value;
                 double minSkill = 30.0;
 

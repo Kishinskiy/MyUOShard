@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Server;
 using Server.Items;
 using Server.Mobiles;
@@ -12,6 +13,7 @@ namespace Server.Custom.VirtueQuests
         private string m_LoreTitle;
         private string m_LoreText;
         private Timer m_StudyTimer;
+        private readonly List<string> m_UnlockedEntries = new List<string>();
 
         [CommandProperty(AccessLevel.GameMaster)]
         public bool IsDecoded
@@ -25,6 +27,59 @@ namespace Server.Custom.VirtueQuests
         {
             get => m_LoreText;
             set { m_LoreText = value; InvalidateProperties(); }
+        }
+
+        [CommandProperty(AccessLevel.GameMaster)]
+        public string LoreTitle
+        {
+            get => m_LoreTitle;
+            set { m_LoreTitle = value; InvalidateProperties(); }
+        }
+
+        /// <summary>
+        /// Количество открытых свитками записей (не считая основного текста фолианта).
+        /// </summary>
+        public int UnlockedEntryCount => m_UnlockedEntries.Count;
+
+        public List<string> GetUnlockedEntries()
+        {
+            return new List<string>(m_UnlockedEntries);
+        }
+
+        public bool HasEntry(string entryId)
+        {
+            if (string.IsNullOrEmpty(entryId))
+                return false;
+
+            for (int i = 0; i < m_UnlockedEntries.Count; i++)
+            {
+                if (string.Equals(m_UnlockedEntries[i], entryId, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Добавляет в фолиант запись из реестра AncientLoreEntries.
+        /// Возвращает false, если запись неизвестна или уже открыта.
+        /// </summary>
+        public bool UnlockEntry(string entryId)
+        {
+            if (!AncientLoreEntries.Contains(entryId) || HasEntry(entryId))
+                return false;
+
+            m_UnlockedEntries.Add(entryId);
+            InvalidateProperties();
+            return true;
+        }
+
+        public static AncientLoreTome FindInPack(Mobile from)
+        {
+            if (from == null || from.Backpack == null)
+                return null;
+
+            return from.Backpack.FindItemByType<AncientLoreTome>();
         }
 
         [Constructable]
@@ -67,6 +122,9 @@ namespace Server.Custom.VirtueQuests
                 list.Add(1060658, "Статус\tЗапечатан древними рунами");
                 list.Add(1060659, "Требование\tEvaluating Intelligence (от 40.0)");
             }
+
+            if (m_UnlockedEntries.Count > 0)
+                list.Add(1060658, "Открыто записей\t{0}", m_UnlockedEntries.Count);
         }
 
         public override void OnDoubleClick(Mobile from)
@@ -77,11 +135,12 @@ namespace Server.Custom.VirtueQuests
                 return;
             }
 
-            // Если книга уже изучена — сразу открываем гамп с сохраненной подсказкой
-            if (m_IsDecoded)
+            // Если книга уже изучена или в неё добавлены записи — открываем оглавление.
+            if (m_IsDecoded || m_UnlockedEntries.Count > 0)
             {
                 from.PlaySound(0x55); // Звук перелистывания страниц
-                from.SendGump(new VirtueLoreBookGump(m_LoreTitle ?? "Древний манускрипт", m_LoreText));
+                from.CloseGump(typeof(AncientLoreTomeGump));
+                from.SendGump(new AncientLoreTomeGump(this, from));
                 return;
             }
 
@@ -141,7 +200,7 @@ namespace Server.Custom.VirtueQuests
             {
                 // Получаем текст из вашего VirtueLoreResearchMod
                 string fullLore = VirtueLoreResearchMod.GetSeparatedLoreMessage(evalSkill);
-                
+
                 // Выделяем заголовок из первой строки для красивого отображения
                 int lineBreak = fullLore.IndexOf('\n');
                 m_LoreTitle = lineBreak > 0 ? fullLore.Substring(0, lineBreak).Trim() : "Тайное знание";
@@ -154,9 +213,10 @@ namespace Server.Custom.VirtueQuests
                 from.PlaySound(0x1F7);
                 from.FixedParticles(0x373A, 10, 15, 5018, EffectLayer.Waist);
                 from.SendMessage(0x44, $"Успех! Вы расшифровали фолиант (Шанс был: {(successChance * 100):F0}%).");
-                
+
                 // Сразу открываем расшифрованную книгу
-                from.SendGump(new VirtueLoreBookGump(m_LoreTitle, m_LoreText));
+                from.CloseGump(typeof(AncientLoreTomeGump));
+                from.SendGump(new AncientLoreTomeGump(this, from, AncientLoreTomeGump.CoreEntryId));
             }
             else
             {
@@ -179,11 +239,15 @@ namespace Server.Custom.VirtueQuests
         public override void Serialize(GenericWriter writer)
         {
             base.Serialize(writer);
-            writer.Write(0);
+            writer.Write(1);
 
             writer.Write(m_IsDecoded);
             writer.Write(m_LoreTitle);
             writer.Write(m_LoreText);
+
+            writer.Write(m_UnlockedEntries.Count);
+            for (int i = 0; i < m_UnlockedEntries.Count; i++)
+                writer.Write(m_UnlockedEntries[i]);
         }
 
         public override void Deserialize(GenericReader reader)
@@ -194,6 +258,18 @@ namespace Server.Custom.VirtueQuests
             m_IsDecoded = reader.ReadBool();
             m_LoreTitle = reader.ReadString();
             m_LoreText = reader.ReadString();
+
+            if (version >= 1)
+            {
+                int count = reader.ReadInt();
+                for (int i = 0; i < count; i++)
+                {
+                    string id = reader.ReadString();
+
+                    if (AncientLoreEntries.Contains(id) && !HasEntry(id))
+                        m_UnlockedEntries.Add(id);
+                }
+            }
 
             UpdateAppearance();
         }
