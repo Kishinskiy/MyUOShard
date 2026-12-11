@@ -152,8 +152,12 @@ namespace Server.Engines.Khaldun
         {
             var map = Siege.SiegeShard ? Map.Felucca : Map.Trammel;
 
-            var addon = new KhaldunDecorationAddon();
-            addon.MoveToWorld(new Point3D(6232, 2887, -1), map);
+            // Подвалы мог уже построить AncientLoreTome — не дублируем декор.
+            if (KhaldunDecorationAddon.Instance == null || KhaldunDecorationAddon.Instance.Deleted)
+            {
+                var addon = new KhaldunDecorationAddon();
+                addon.MoveToWorld(new Point3D(6232, 2887, -1), map);
+            }
 
             // Britain
             var door = new TrapDoor("boreas", new Point3D(6242, 2892, 17), map);
