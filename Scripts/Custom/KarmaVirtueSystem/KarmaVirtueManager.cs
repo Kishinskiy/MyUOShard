@@ -30,6 +30,12 @@ namespace Server.Custom.KarmaVirtueSystem
             Config.Get("KarmaVirtue.DungeonRespawnTimeLightMultiplier", 1.50);
         public static readonly double DungeonRespawnTimeDarkMultiplier =
             Config.Get("KarmaVirtue.DungeonRespawnTimeDarkMultiplier", 0.70);
+
+        // Стоимость успешной активации алтаря в очках добродетели.
+        // 10000 — переход с Follower на Knight; 0 — не списывать.
+        private static readonly int ShrineActivationVirtueCost =
+            Math.Max(0, Config.Get("KarmaVirtue.ShrineActivationVirtueCost", 10000));
+
         private static readonly string _savePath = Path.Combine(Core.BaseDirectory, "Saves/Custom/KarmaVirtueSystem.bin");
         private static Dictionary<Mobile, Dictionary<int, DateTime>> _shrineCooldowns = new Dictionary<Mobile, Dictionary<int, DateTime>>();
         private static readonly Dictionary<Mobile, Dictionary<int, ShrineBuffState>> _activeBuffs = new Dictionary<Mobile, Dictionary<int, ShrineBuffState>>();
@@ -145,7 +151,32 @@ namespace Server.Custom.KarmaVirtueSystem
             }
 
             _shrineCooldowns[from][shrine.ID] = DateTime.UtcNow + TimeSpan.FromHours(22.0);
+
+            SpendVirtueForActivation(from, shrine);
+
             Save();
+        }
+
+        /// <summary>
+        /// Списывает очки добродетели за успешную активацию алтаря.
+        /// Стоимость задаётся в Config/KarmaVirtue.cfg.
+        /// </summary>
+        private static void SpendVirtueForActivation(Mobile from, ShrineData shrine)
+        {
+            if (ShrineActivationVirtueCost <= 0)
+                return;
+
+            int current = from.Virtues.GetValue((int)shrine.Virtue);
+            int spent = Math.Min(current, ShrineActivationVirtueCost);
+
+            if (spent <= 0)
+                return;
+
+            VirtueHelper.Atrophy(from, shrine.Virtue, spent);
+
+            int left = from.Virtues.GetValue((int)shrine.Virtue);
+
+            from.SendMessage(0x35, $"Алтарь {shrine.Virtue} забрал {spent} очков добродетели. Осталось: {left}.");
         }
 
         private static void ApplyBuffInternal(Mobile from, int shrineID, bool isDark)
