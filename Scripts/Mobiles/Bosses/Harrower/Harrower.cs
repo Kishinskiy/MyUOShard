@@ -149,7 +149,19 @@ namespace Server.Mobiles
         {
             get
             {
-                return m_TrueForm ? 65000 : 30000;
+                int value = m_TrueForm ? 65000 : 30000;
+
+                if (SoloBalanceScaled)
+                {
+                    int scaled = Server.Custom.SoloBalanceHealth.ScaleHits(this, value);
+
+                    if (scaled > 0)
+                    {
+                        value = scaled;
+                    }
+                }
+
+                return value;
             }
         }
         [CommandProperty(AccessLevel.GameMaster)]
@@ -157,8 +169,36 @@ namespace Server.Mobiles
         {
             get
             {
-                return 5000;
+                int value = 5000;
+
+                if (SoloBalanceScaled)
+                {
+                    int scaled = Server.Custom.SoloBalanceHealth.ScaleMana(this, value);
+
+                    if (scaled > 0)
+                    {
+                        value = scaled;
+                    }
+                }
+
+                return value;
             }
+        }
+
+        internal override int SoloBalanceOriginalHitsMax
+        {
+            get { return m_TrueForm ? 65000 : 30000; }
+        }
+
+        internal override int SoloBalanceOriginalManaMax
+        {
+            get { return 5000; }
+        }
+
+        internal override void ApplySoloBalanceScaledStats(int hitsMax, int manaMax)
+        {
+            Hits = HitsMax;
+            Mana = ManaMax;
         }
         public override bool DisallowAllMoves
         {
@@ -298,6 +338,15 @@ namespace Server.Mobiles
 
                         break;
                     }
+            }
+
+            if (SoloBalanceScaled)
+            {
+                if (Hits > HitsMax)
+                    Hits = HitsMax;
+
+                if (Mana > ManaMax)
+                    Mana = ManaMax;
             }
 
             if (m_IsSpawned)

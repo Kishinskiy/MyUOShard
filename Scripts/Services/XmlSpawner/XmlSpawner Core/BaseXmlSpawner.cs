@@ -8319,9 +8319,17 @@ namespace Server.Mobiles
 						{
 							foreach (Mobile p in rangelist)
 							{
-
 								if (p is PlayerMobile || !playeronly)
-									AOS.Damage(p, damage, phys, fire, cold, pois, ener);
+								{
+									int appliedDamage = damage;
+
+									if (refmob is BaseCreature)
+									{
+										Server.Custom.SoloBalanceHealth.ScaleOutgoingDamage((BaseCreature)refmob, p, ref appliedDamage);
+									}
+
+									AOS.Damage(p, appliedDamage, phys, fire, cold, pois, ener);
+								}
 							}
 							rangelist.Free();
 						}
@@ -8329,7 +8337,14 @@ namespace Server.Mobiles
 					else
 					{
 						// just apply it to the mob who triggered
-						AOS.Damage(triggermob, damage, phys, fire, cold, pois, ener);
+						int appliedDamage = damage;
+
+						if (refmob is BaseCreature)
+						{
+							Server.Custom.SoloBalanceHealth.ScaleOutgoingDamage((BaseCreature)refmob, triggermob, ref appliedDamage);
+						}
+
+						AOS.Damage(triggermob, appliedDamage, phys, fire, cold, pois, ener);
 					}
 				}
 			}

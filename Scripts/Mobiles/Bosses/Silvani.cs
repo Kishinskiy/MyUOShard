@@ -135,7 +135,10 @@ namespace Server.Mobiles
         {
             base.OnGaveMeleeAttack(defender);
 
-            defender.Damage(Utility.Random(20, 10), this);
+            int damage = Utility.Random(20, 10);
+            Server.Custom.SoloBalanceHealth.ScaleOutgoingDamage(this, defender, ref damage);
+
+            defender.Damage(damage, this);
             defender.Stam -= Utility.Random(20, 10);
             defender.Mana -= Utility.Random(20, 10);
         }

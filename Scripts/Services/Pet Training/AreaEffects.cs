@@ -486,10 +486,13 @@ namespace Server.Mobiles
 
             if (def.Damage > 0)
             {
+                int damage = def.Damage;
+                creature.AlterSpellDamageTo(m, ref damage);
+
                 AOS.Damage(
                     m,
                     creature,
-                    def.Damage,
+                    damage,
                     def.Physical,
                     def.Fire,
                     def.Cold,

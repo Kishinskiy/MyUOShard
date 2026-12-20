@@ -289,7 +289,7 @@ namespace Server.Mobiles
                         if (range > 4) range = 4;
 
                         m.PlaySound(0x20D);
-                        AOS.Damage(this, m, baseDamage / range, 0, 0, 0, 0, 0, 100, 0);
+                        AOS.Damage(m, this, baseDamage / range, 0, 0, 0, 0, 0, 100, 0);
 
                         if (!switched && 0.2 > Utility.RandomDouble())
                         {

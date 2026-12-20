@@ -1692,7 +1692,9 @@ namespace Server.Mobiles
 			protected override void OnTick()
 			{
                 Defender.FixedParticles(0x374A, 10, 15, 5013, 0x496, 0, EffectLayer.Waist);
-                Attacker.Hits = Math.Min(Attacker.HitsMax, Attacker.Hits + (ToHeal / 5));
+                int heal = ToHeal / 5;
+                Server.Custom.SoloBalanceHealth.ScalePassiveHeal(Attacker, null, ref heal);
+                Attacker.Hits = Math.Min(Attacker.HitsMax, Attacker.Hits + heal);
 			}
 		}
 	}
@@ -1998,7 +2000,17 @@ namespace Server.Mobiles
             if (m.Alive)
             {
                 int damageGiven = AOS.Damage(m, from, 5, 0, 0, 0, 0, 100);
-                from.Hits += damageGiven;
+
+                if (from is BaseCreature)
+                {
+                    int heal = damageGiven;
+                    Server.Custom.SoloBalanceHealth.ScalePassiveHeal((BaseCreature)from, null, ref heal);
+                    from.Hits += heal;
+                }
+                else
+                {
+                    from.Hits += damageGiven;
+                }
 
                 m.SendLocalizedMessage(1070847); // The creature continues to steal your life force!
             }
@@ -2109,7 +2121,9 @@ namespace Server.Mobiles
             {
                 defender.PublicOverheadMessage(MessageType.Regular, 0x25, 1111698); // *The creature drains some of your blood to replenish its health.*
 
-                creature.Hits = Math.Min(creature.HitsMax, creature.Hits + Utility.RandomMinMax(50, 70));
+                int heal = Utility.RandomMinMax(50, 70);
+                Server.Custom.SoloBalanceHealth.ScalePassiveHeal(creature, null, ref heal);
+                creature.Hits = Math.Min(creature.HitsMax, creature.Hits + heal);
             }
 
             TryInfect(creature, defender);
@@ -2384,9 +2398,15 @@ namespace Server.Mobiles
             public void DrainLife()
             {
                 if (m_Mobile.Alive)
-                    m_Mobile.Damage(2, m_From);
+                {
+                    int damage = 2;
+                    Server.Custom.SoloBalanceHealth.ScaleOutgoingDamage(m_From as BaseCreature, m_Mobile, ref damage);
+                    m_Mobile.Damage(damage, m_From);
+                }
                 else
+                {
                     DoExpire();
+                }
             }
 
             protected override void OnTick()
@@ -2585,7 +2605,9 @@ namespace Server.Mobiles
                     toDrain = (int)LifeShieldLotion.HandleLifeDrain((PlayerMobile)defender, toDrain);
                 }
 
-                creature.Hits += toDrain;
+                int heal = toDrain;
+                Server.Custom.SoloBalanceHealth.ScalePassiveHeal(creature, null, ref heal);
+                creature.Hits += heal;
                 AOS.Damage(m, creature, toDrain, 0, 0, 0, 0, 0, 0, 100);
 
                 creature.OnDrainLife(defender);

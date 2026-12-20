@@ -246,12 +246,25 @@ namespace Server.Mobiles
                     }
                     //end 
 
-                    this.m_Owner.Hits += drain;
+                    int ownerHeal = drain;
+                    Server.Custom.SoloBalanceHealth.ScalePassiveHeal(this.m_Owner, null, ref ownerHeal);
+                    this.m_Owner.Hits += ownerHeal;
 
                     if (this.m_Owner.Harrower != null)
-                        this.m_Owner.Harrower.Hits += drain;
+                    {
+                        BaseCreature harrower = this.m_Owner.Harrower as BaseCreature;
 
-                    m.Damage(drain, this.m_Owner);
+                        if (harrower != null)
+                        {
+                            int harrowerHeal = drain;
+                            Server.Custom.SoloBalanceHealth.ScalePassiveHeal(harrower, null, ref harrowerHeal);
+                            harrower.Hits += harrowerHeal;
+                        }
+                    }
+
+                    int damage = drain;
+                    Server.Custom.SoloBalanceHealth.ScaleOutgoingDamage(this.m_Owner, m, ref damage);
+                    m.Damage(damage, this.m_Owner);
                 }
 
                 m_ToDrain.Clear();

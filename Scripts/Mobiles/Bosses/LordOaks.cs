@@ -268,9 +268,17 @@ namespace Server.Mobiles
                 switch (Utility.Random(3))
                 {
                     case 0:
-                        defender.Damage(toSap, this);
-                        Hits += toSap;
+                    {
+                        int damage = toSap;
+                        Server.Custom.SoloBalanceHealth.ScaleOutgoingDamage(this, defender, ref damage);
+
+                        int heal = toSap;
+                        Server.Custom.SoloBalanceHealth.ScalePassiveHeal(this, null, ref heal);
+
+                        defender.Damage(damage, this);
+                        Hits += heal;
                         break;
+                    }
                     case 1:
                         defender.Stam -= toSap;
                         Stam += toSap;

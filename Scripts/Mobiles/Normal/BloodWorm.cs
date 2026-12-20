@@ -113,7 +113,9 @@ namespace Server.Mobiles
                     toAbsorb.Direction = Direction.North;
                     toAbsorb.ProcessDelta();
 
-                    Hits = HitsMax;
+                    int heal = HitsMax - Hits;
+                    Server.Custom.SoloBalanceHealth.ScalePassiveHeal(this, null, ref heal);
+                    Hits += heal;
 
                     // * The creature drains blood from a nearby corpse to heal itself. *
                     PublicOverheadMessage(MessageType.Regular, 0x3B2, 1111699);

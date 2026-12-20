@@ -70,9 +70,21 @@ namespace Server.Engines.XmlSpawner2
 
 			if(defender != null && attacker != null && drain > 0)
 			{
+				if (attacker is BaseCreature)
+				{
+					Server.Custom.SoloBalanceHealth.ScaleOutgoingDamage((BaseCreature)attacker, defender, ref drain);
+
+					int scaledDrain = drain;
+					Server.Custom.SoloBalanceHealth.ScalePassiveHeal((BaseCreature)attacker, null, ref scaledDrain);
+					attacker.Hits += scaledDrain;
+				}
+				else
+				{
+					attacker.Hits += drain;
+				}
+
 				defender.Hits -= drain;
 				if(defender.Hits < 0) defender.Hits = 0;
-				attacker.Hits += drain;
 				if(attacker.Hits < 0) attacker.Hits = 0;
 
                 DrainEffect(defender);

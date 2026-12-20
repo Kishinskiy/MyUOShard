@@ -106,7 +106,9 @@ namespace Server.Mobiles
         {
             if (m.Alive && !m.IsDeadBondedPet && !Deleted && m.InRange(this, 1))
             {
-                m.Damage(4, this);
+                int damage = 4;
+                Server.Custom.SoloBalanceHealth.ScaleOutgoingDamage(this, m, ref damage);
+                m.Damage(damage, this);
                 m.SendLocalizedMessage(1111643); // The acid is damaging you!
             }
             else

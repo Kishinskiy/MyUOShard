@@ -216,7 +216,9 @@ namespace Server.Mobiles
 				
         public void TakeLife(Mobile from)
         {
-            Hits += from.Hits / (from.Player ? 2 : 6);
+            int heal = from.Hits / (from.Player ? 2 : 6);
+            Server.Custom.SoloBalanceHealth.ScalePassiveHeal(this, null, ref heal);
+            Hits += heal;
 			
             FixedParticles(0x376A, 9, 32, 5005, EffectLayer.Waist);
             PlaySound(0x1F2);

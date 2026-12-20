@@ -113,8 +113,13 @@ namespace Server.Mobiles
                         this.PlaySound(0x1E6);
 
                         toDrain = Utility.RandomMinMax(3, 6);
-                        this.Hits += toDrain;
-                        m.Hits -= toDrain;
+                        int heal = toDrain;
+                        Server.Custom.SoloBalanceHealth.ScalePassiveHeal(this, null, ref heal);
+                        this.Hits += heal;
+
+                        int damage = toDrain;
+                        Server.Custom.SoloBalanceHealth.ScaleOutgoingDamage(this, m, ref damage);
+                        m.Hits -= damage;
                         break;
                     }
                 case 1:

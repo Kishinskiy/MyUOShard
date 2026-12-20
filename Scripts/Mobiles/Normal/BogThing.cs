@@ -135,7 +135,9 @@ namespace Server.Mobiles
 
                 foreach (Mobile m in toEat)
                 {
-                    this.Hits += (m.Hits / 2);
+                    int heal = m.Hits / 2;
+                    Server.Custom.SoloBalanceHealth.ScalePassiveHeal(this, null, ref heal);
+                    this.Hits += heal;
                     m.Delete();
                 }
             }

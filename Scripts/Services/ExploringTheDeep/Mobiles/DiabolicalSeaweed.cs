@@ -135,7 +135,10 @@ namespace Server.Mobiles
                     int ownerlocY = m_Owner.Location.Y + Utility.RandomMinMax(-1, 1);
                     int ownerlocZ = m_Owner.Location.Z;
                     m.MoveToWorld(new Point3D(ownerlocX, ownerlocY, ownerlocZ), m_Owner.Map);
-                    m.Damage(drain, m_Owner);
+
+                    int damage = drain;
+                    Server.Custom.SoloBalanceHealth.ScaleOutgoingDamage(m_Owner, m, ref damage);
+                    m.Damage(damage, m_Owner);
                 }
 
                 m_ToDrain.Clear();

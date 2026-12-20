@@ -190,6 +190,9 @@ namespace Server.Spells.Spellweaving
                     if (count > 1)
                         damage /= Math.Min(3, count);
 
+                    if (m_Owner is BaseCreature)
+                        ((BaseCreature)m_Owner).AlterSpellDamageTo(m, ref damage);
+
                     AOS.Damage(m, m_Owner, damage, 0, 100, 0, 0, 0, 0, 0, DamageType.SpellAOE);
                     WildfireSpell.Table[m] = Core.TickCount + 1000;
                 }

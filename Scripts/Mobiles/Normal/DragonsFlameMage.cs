@@ -71,7 +71,11 @@ namespace Server.Mobiles
         public override void AlterSpellDamageFrom(Mobile from, ref int damage)
         {
             if (from != null)
-                from.Damage(damage / 2, from);
+            {
+                int reflected = damage / 2;
+                Server.Custom.SoloBalanceHealth.ScaleOutgoingDamage(this, from, ref reflected);
+                from.Damage(reflected, from);
+            }
         }
 
         public override void OnDeath(Container c)

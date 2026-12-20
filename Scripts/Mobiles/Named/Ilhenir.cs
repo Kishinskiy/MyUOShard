@@ -187,7 +187,8 @@ namespace Server.Mobiles
 
             for (int i = 0; i < amount; i++)
             {
-                Item ooze = new StainedOoze(corrosive);
+                StainedOoze ooze = new StainedOoze(corrosive);
+                ooze.Owner = this;
                 Point3D p = new Point3D(Location);
 
                 for (int j = 0; j < 5; j++)
@@ -222,6 +223,7 @@ namespace Server.Mobiles
     public class StainedOoze : Item
     {
         private bool m_Corrosive;
+        private BaseCreature m_Owner;
         private Timer m_Timer;
         private int m_Ticks;
 
@@ -246,6 +248,12 @@ namespace Server.Mobiles
         public StainedOoze(Serial serial)
             : base(serial)
         {
+        }
+
+        public BaseCreature Owner
+        {
+            get { return m_Owner; }
+            set { m_Owner = value; }
         }
 
         [CommandProperty(AccessLevel.GameMaster)]
@@ -294,15 +302,18 @@ namespace Server.Mobiles
                 }
             }
 
-            AOS.Damage(m, 40, 0, 0, 0, 100, 0);
+            int damage = 40;
+            Server.Custom.SoloBalanceHealth.ScaleOutgoingDamage(m_Owner, m, ref damage);
+            AOS.Damage(m, damage, 0, 0, 0, 100, 0);
         }
 
         public override void Serialize(GenericWriter writer)
         {
             base.Serialize(writer);
-            writer.Write((int)0); // version
+            writer.Write((int)1); // version
 
             writer.Write(m_Corrosive);
+            writer.Write(m_Owner);
         }
 
         public override void Deserialize(GenericReader reader)
@@ -311,6 +322,11 @@ namespace Server.Mobiles
             int version = reader.ReadInt();
 
             m_Corrosive = reader.ReadBool();
+
+            if (version >= 1)
+            {
+                m_Owner = reader.ReadMobile() as BaseCreature;
+            }
 
             m_Timer = Timer.DelayCall(TimeSpan.Zero, TimeSpan.FromSeconds(1), OnTick);
             m_Ticks = (ItemID == 0x122A) ? 0 : 30;

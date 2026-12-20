@@ -275,7 +275,10 @@ namespace Server.Items
                     else
                     {
                         m.RevealingAction();
-                        AOS.Damage(m, amount, 100, 0, 0, 0, 0);
+
+                        int damage = amount;
+                        Server.Custom.SoloBalanceHealth.ScaleOutgoingDamage(m_Navrey, m, ref damage);
+                        AOS.Damage(m, damage, 100, 0, 0, 0, 0);
                     }
                 }
                 eable.Free();

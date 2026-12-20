@@ -2769,6 +2769,7 @@ namespace Server.Items
 					if (lifeLeech != 0)
 					{
 						int toHeal = Utility.RandomMinMax(0, (int)(AOS.Scale(damageGiven, lifeLeech) * 0.3));
+						Server.Custom.SoloBalanceHealth.ScalePassiveHeal(attacker as BaseCreature, null, ref toHeal);
 
                         if (defender is BaseCreature && ((BaseCreature)defender).TaintedLifeAura)
                         {                            
@@ -2786,6 +2787,7 @@ namespace Server.Items
 
                     if (toHealCursedWeaponSpell != 0 && !(defender is BaseCreature && ((BaseCreature)defender).TaintedLifeAura))
                     {
+                        Server.Custom.SoloBalanceHealth.ScalePassiveHeal(attacker as BaseCreature, null, ref toHealCursedWeaponSpell);
                         attacker.Hits += toHealCursedWeaponSpell;
                     }
 
@@ -2798,12 +2800,15 @@ namespace Server.Items
 				{
                     if (toHealCursedWeaponSpell != 0)
                     {
+                        Server.Custom.SoloBalanceHealth.ScalePassiveHeal(attacker as BaseCreature, null, ref toHealCursedWeaponSpell);
                         attacker.Hits += toHealCursedWeaponSpell;
                     }
 
 					if (lifeLeech != 0)
 					{
-						attacker.Hits += AOS.Scale(damageGiven, lifeLeech);
+						int toHeal = AOS.Scale(damageGiven, lifeLeech);
+						Server.Custom.SoloBalanceHealth.ScalePassiveHeal(attacker as BaseCreature, null, ref toHeal);
+						attacker.Hits += toHeal;
 					}
 
 					if (manaLeech != 0)
@@ -2834,7 +2839,9 @@ namespace Server.Items
 				}
 				else
 				{
-					bc.Hits += damage;
+					int heal = damage;
+					Server.Custom.SoloBalanceHealth.ScalePassiveHeal(bc, null, ref heal);
+					bc.Hits += heal;
 				}
 			}
 
@@ -3333,7 +3340,15 @@ namespace Server.Items
 
                 from.DoHarmful(m, true);
                 m.FixedEffect(0x3779, 1, 15, hue, 0);
-                AOS.Damage(m, from, (int)(damageGiven / 2), phys, fire, cold, pois, nrgy, Server.DamageType.SpellAOE);
+
+                int damage = (int)(damageGiven / 2);
+
+                if (from is BaseCreature && m is Mobile)
+                {
+                    ((BaseCreature)from).AlterSpellDamageTo((Mobile)m, ref damage);
+                }
+
+                AOS.Damage(m, from, damage, phys, fire, cold, pois, nrgy, Server.DamageType.SpellAOE);
             }
 
 			if (count > 0)

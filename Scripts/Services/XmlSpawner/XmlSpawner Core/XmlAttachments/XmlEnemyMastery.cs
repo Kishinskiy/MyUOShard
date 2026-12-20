@@ -100,7 +100,9 @@ namespace Server.Engines.XmlSpawner2
 				// is the defender the correct type?
 				if(defender.GetType() == m_EnemyType || defender.GetType().IsSubclassOf(m_EnemyType))
 				{
-					defender.Damage( (int) (damageGiven*PercentIncrease/100), attacker );
+					int damage = (int)(damageGiven * PercentIncrease / 100);
+					Server.Custom.SoloBalanceHealth.ScaleOutgoingDamage(attacker as BaseCreature, defender, ref damage);
+					defender.Damage(damage, attacker);
 				}
 			}
 		}

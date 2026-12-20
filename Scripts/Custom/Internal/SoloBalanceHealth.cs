@@ -1,6 +1,8 @@
 using System;
 using Server;
 using Server.Engines.CannedEvil;
+using Server.Engines.Despise;
+using Server.Engines.Shadowguard;
 using Server.Mobiles;
 
 namespace Server.Custom
@@ -64,7 +66,24 @@ namespace Server.Custom
 
         public static bool IsValidTarget(BaseCreature bc)
         {
-            return Enabled && bc != null && !bc.Deleted && !bc.Controlled && !bc.Summoned && !bc.Blessed && !(bc is BaseVendor);
+            if (!Enabled || bc == null || bc.Deleted || bc.Controlled || bc.Summoned || bc.Blessed)
+                return false;
+
+            // Мирные NPC, манекены и служебные существа не участвуют в бою
+            // и не должны получать урезанные характеристики.
+            if (bc is BaseVendor
+                || bc is BaseEscortable
+                || bc is BaseHire
+                || bc is BaseShieldGuard
+                || bc is Actor
+                || bc is Mannequin
+                || bc is Charydbis.EffectSpawn
+                || bc is Server.Engines.Quests.RitualQuest.BexilPunchingBag)
+            {
+                return false;
+            }
+
+            return true;
         }
 
         public static bool IsBoss(BaseCreature bc, int hitsRef = 0)
@@ -77,44 +96,96 @@ namespace Server.Custom
             if (bc.SoloBalanceIsBoss.HasValue)
                 return bc.SoloBalanceIsBoss.Value;
 
-            return IsBossCore(bc, hitsRef);
+            return IsBossCore(bc);
         }
 
-        private static bool IsBossCore(BaseCreature bc, int hitsRef = 0)
+        private static bool IsBossCore(BaseCreature bc)
         {
-            int hits = hitsRef > 0 ? hitsRef : bc.HitsMax;
+            if (bc == null)
+                return false;
 
+            // Явная классификация по проектному списку боссов (RandomItemGenerator.BossEntry)
+            // и базовым классам. Не используем Fame/HitsMax как эвристику: под неё
+            // попадали обычные сильные монстры, тамеблы и служебные манекены.
             return bc is BaseChampion
                 || bc is BasePeerless
-                || bc.Fame >= 20000
-                || hits >= 5000
-                || bc.GetType().Name.IndexOf("Boss", StringComparison.OrdinalIgnoreCase) >= 0;
+                || bc is BaseRenowned
+                || bc is DespiseBoss
+                || bc is ShadowguardBoss
+                || bc is Harrower
+                || bc is Navrey
+                || bc is DemonKnight
+                || bc is Shadowlord
+                || bc is ClockworkExodus
+                || bc is CoraTheSorceress
+                || bc is Zipactriotl
+                || bc is MyrmidexQueen
+                || bc is Krampus
+                || bc is Leviathan
+                || bc is TRex
+                || bc is BaseShipCaptain
+                || bc is Impaler
+                || bc is DarknightCreeper
+                || bc is FleshRenderer
+                || bc is ShadowKnight
+                || bc is AbysmalHorror;
         }
 
         // Масштабирование характеристик при спавне (здоровье и запас маны)
         public static void ApplySpawnScaling(BaseCreature bc)
         {
-            if (!IsValidTarget(bc) || bc.SoloBalanceScaled)
+            if (bc == null || bc.SoloBalanceScaled || !IsValidTarget(bc))
                 return;
 
-            bc.SoloBalanceScaled = true;
+            int originalHits = bc.SoloBalanceOriginalHitsMax;
+            int originalMana = bc.SoloBalanceOriginalManaMax;
 
-            int originalHits = bc.HitsMaxSeed > 0 ? bc.HitsMaxSeed : bc.HitsMax;
-            bc.SoloBalanceIsBoss = IsBossCore(bc, originalHits);
+            bc.SoloBalanceBaseHitsMax = originalHits;
+            bc.SoloBalanceBaseManaMax = originalMana;
+            bc.SoloBalanceIsBoss = IsBossCore(bc);
 
             int scaledHits = ScaleHits(bc, originalHits);
-
-            if (scaledHits > 0 && scaledHits != originalHits)
-            {
-                bc.SetHits(scaledHits);
-            }
-
-            int originalMana = bc.ManaMaxSeed > 0 ? bc.ManaMaxSeed : bc.ManaMax;
             int scaledMana = ScaleMana(bc, originalMana);
 
-            if (scaledMana != originalMana)
+            bc.SoloBalanceScaled = true;
+            bc.ApplySoloBalanceScaledStats(scaledHits, scaledMana);
+        }
+
+        // Возврат исходных характеристик при приручении. Вызывается до OnAfterTame,
+        // чтобы StatLossAfterTame/ScaleStats не резали уже уменьшенное здоровье.
+        public static void RestoreOnTame(BaseCreature bc)
+        {
+            if (bc == null || !bc.SoloBalanceScaled)
+                return;
+
+            // Восстанавливаем один раз, чтобы повторный SetControlMaster
+            // (hitching post, повторное приручение) не отменял штрафы приручения.
+            if (bc.SoloBalanceBaseHitsMax > 0)
             {
-                bc.SetMana(scaledMana);
+                int currentMax = bc.HitsMax;
+                double ratio = currentMax > 0 ? (double)bc.Hits / currentMax : 1.0;
+                ratio = Math.Max(0.0, Math.Min(1.0, ratio));
+
+                int original = bc.SoloBalanceBaseHitsMax;
+                bc.SoloBalanceBaseHitsMax = 0;
+                bc.SetHits(original);
+
+                if (ratio < 1.0)
+                    bc.Hits = (int)Math.Round(original * ratio);
+            }
+
+            if (bc.SoloBalanceBaseManaMax > 0)
+            {
+                int currentMax = bc.ManaMax;
+                double ratio = currentMax > 0 ? (double)bc.Mana / currentMax : 1.0;
+                ratio = Math.Max(0.0, Math.Min(1.0, ratio));
+
+                int original = bc.SoloBalanceBaseManaMax;
+                bc.SoloBalanceBaseManaMax = 0;
+                bc.SetMana(original);
+
+                if (ratio < 1.0)
+                    bc.Mana = (int)Math.Round(original * ratio);
             }
         }
 

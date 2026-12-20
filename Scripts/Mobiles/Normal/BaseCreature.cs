@@ -1690,6 +1690,33 @@ namespace Server.Mobiles
 
         internal bool? SoloBalanceIsBoss { get; set; }
 
+        internal int SoloBalanceBaseHitsMax { get; set; }
+
+        internal int SoloBalanceBaseManaMax { get; set; }
+
+        internal virtual int SoloBalanceOriginalHitsMax
+        {
+            get { return HitsMaxSeed > 0 ? HitsMaxSeed : HitsMax; }
+        }
+
+        internal virtual int SoloBalanceOriginalManaMax
+        {
+            get { return ManaMaxSeed > 0 ? ManaMaxSeed : ManaMax; }
+        }
+
+        internal virtual void ApplySoloBalanceScaledStats(int hitsMax, int manaMax)
+        {
+            if (hitsMax > 0)
+            {
+                SetHits(hitsMax);
+            }
+
+            if (manaMax > 0)
+            {
+                SetMana(manaMax);
+            }
+        }
+
         public override ApplyPoisonResult ApplyPoison(Mobile from, Poison poison)
         {
             if (!Alive || IsDeadPet)
@@ -2451,7 +2478,7 @@ namespace Server.Mobiles
         {
             base.Serialize(writer);
 
-            writer.Write(29); // version
+            writer.Write(30); // version
 
             writer.Write(IsSoulbound);
 
@@ -2624,6 +2651,18 @@ namespace Server.Mobiles
 
             // Version 25 Current Tame Skill
             writer.Write(m_CurrentTameSkill);
+
+            // Version 30 Solo Balance
+            writer.Write(SoloBalanceScaled);
+            writer.Write(SoloBalanceIsBoss.HasValue);
+
+            if (SoloBalanceIsBoss.HasValue)
+            {
+                writer.Write(SoloBalanceIsBoss.Value);
+            }
+
+            writer.Write(SoloBalanceBaseHitsMax);
+            writer.Write(SoloBalanceBaseManaMax);
         }
 
         private static readonly double[] m_StandardActiveSpeeds = new[] { 0.175, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.8 };
@@ -2638,6 +2677,8 @@ namespace Server.Mobiles
 
             switch (version)
             {
+                case 30:
+                    goto case 29;
                 case 29:
                     IsSoulbound = reader.ReadBool();
                     goto case 28;
@@ -2999,6 +3040,29 @@ namespace Server.Mobiles
             else
             {
                 AdjustTameRequirements();
+            }
+
+            if (version >= 30)
+            {
+                SoloBalanceScaled = reader.ReadBool();
+
+                if (reader.ReadBool())
+                {
+                    SoloBalanceIsBoss = reader.ReadBool();
+                }
+                else
+                {
+                    SoloBalanceIsBoss = null;
+                }
+
+                SoloBalanceBaseHitsMax = reader.ReadInt();
+                SoloBalanceBaseManaMax = reader.ReadInt();
+            }
+            else
+            {
+                // Старые сохранения уже могли содержать уменьшенные SoloBalance
+                // характеристики, но без флага. Не масштабируем их повторно.
+                SoloBalanceScaled = true;
             }
 
             if (version <= 14 && m_Paragon && Hue == 0x31)
@@ -4850,6 +4914,10 @@ namespace Server.Mobiles
 
         protected override void OnMapChange(Map oldMap)
         {
+            // Покрывает спавн в обход OnBeforeSpawn (SmartRespawn, ChampionSpawn,
+            // Harrower.Spawn и прямые MoveToWorld).
+            Server.Custom.SoloBalanceHealth.ApplySpawnScaling(this);
+
             CheckAIActive();
 
             base.OnMapChange(oldMap);
@@ -4857,6 +4925,9 @@ namespace Server.Mobiles
 
         protected override void OnLocationChange(Point3D oldLocation)
         {
+            // Покрывает телепортацию/перемещение в пределах одной карты.
+            Server.Custom.SoloBalanceHealth.ApplySpawnScaling(this);
+
             CheckAIActive();
 
             base.OnLocationChange(oldLocation);
@@ -6657,6 +6728,10 @@ namespace Server.Mobiles
                     m.SendLocalizedMessage(1049607); // You have too many followers to control that creature.
                     return false;
                 }
+
+                // Приручённое существо не должно оставаться ослабленным
+                // балансом одиночной игры. Вызывается до OnAfterTame.
+                Server.Custom.SoloBalanceHealth.RestoreOnTame(this);
 
                 CurrentWayPoint = null; //so tamed animals don't try to go back
 

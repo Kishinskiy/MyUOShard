@@ -255,6 +255,12 @@ namespace Server.Mobiles
             if (hp < 1000 && !Core.AOS)
                 hp = (hp * 100) / 60;
 
+            if (SoloBalanceScaled)
+            {
+                maxhits = Server.Custom.SoloBalanceHealth.ScaleHits(this, maxhits);
+                hp = Server.Custom.SoloBalanceHealth.ScaleHits(this, hp);
+            }
+
             if (HitsMaxSeed >= maxhits)
             {
                 HitsMaxSeed = maxhits;

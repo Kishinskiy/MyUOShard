@@ -554,28 +554,40 @@ namespace Server.Engines.Shadowguard
 						if(type == 1)
 						{
 							damage -= heal;
-							Hits = Math.Min(Hits + heal, HitsMax);
+
+							int scaledHeal = heal;
+							Server.Custom.SoloBalanceHealth.ScalePassiveHeal(this, null, ref scaledHeal);
+							Hits = Math.Min(Hits + scaledHeal, HitsMax);
 						}
                         break;
 					case Form.Cold:
 						if(type == 2)
 						{
 							damage -= heal;
-							Hits = Math.Min(Hits + heal, HitsMax);
+
+							int scaledHeal = heal;
+							Server.Custom.SoloBalanceHealth.ScalePassiveHeal(this, null, ref scaledHeal);
+							Hits = Math.Min(Hits + scaledHeal, HitsMax);
 						}
                         break;
 					case Form.Poison:
 						if(type == 3)
 						{
 							damage -= heal;
-							Hits = Math.Min(Hits + heal, HitsMax);
+
+							int scaledHeal = heal;
+							Server.Custom.SoloBalanceHealth.ScalePassiveHeal(this, null, ref scaledHeal);
+							Hits = Math.Min(Hits + scaledHeal, HitsMax);
 						}
                         break;
 					case Form.Energy:
 						if(type == 4)
 						{
 							damage -= heal;
-							Hits = Math.Min(Hits + heal, HitsMax);
+
+							int scaledHeal = heal;
+							Server.Custom.SoloBalanceHealth.ScalePassiveHeal(this, null, ref scaledHeal);
+							Hits = Math.Min(Hits + scaledHeal, HitsMax);
 						}
                         break;
 				}
