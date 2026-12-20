@@ -144,6 +144,10 @@ jobs:
             echo "В архив упакованы только файлы репозитория (без бинарников)."
           fi
 
+          # Манифест исходников нужен серверу, чтобы удалять файлы,
+          # которые были переименованы или удалены в репозитории.
+          find "$release" -type f -name '*.cs' -printf '%P\n' | LC_ALL=C sort > "$release/.deploy-cs-manifest"
+
           tar -czf "$RUNNER_TEMP/servuo-release.tar.gz" -C "$release" .
 
       - name: Prepare SSH
@@ -189,6 +193,23 @@ jobs:
 
           mkdir -p /home/servuo/ServUO
           tar -xzf "${remote_tmp}/${release_sha}.tar.gz" -C /home/servuo/ServUO
+
+          # Удаляем устаревшие .cs, которых больше нет в релизе. Иначе после
+          # переименования файлов на сервере остаются дубли классов и сборка падает.
+          if [ -f /home/servuo/ServUO/.deploy-cs-manifest ]; then
+            cd /home/servuo/ServUO
+            find Scripts Server Ultima -type f -name '*.cs' ! -path '*/obj/*' ! -path '*/bin/*' \
+              | LC_ALL=C sort > "${remote_tmp}/current-cs-${release_sha}.txt"
+            comm -13 .deploy-cs-manifest "${remote_tmp}/current-cs-${release_sha}.txt" \
+              | while IFS= read -r stale; do
+                  if [ -n "$stale" ] && [ -f "$stale" ]; then
+                    rm -f -- "$stale"
+                    echo "Удалён устаревший исходник: $stale"
+                  fi
+                done
+            rm -f "${remote_tmp}/current-cs-${release_sha}.txt"
+          fi
+
           rm -f "${remote_tmp}/${release_sha}.tar.gz"
           echo "Файлы успешно распакованы в /home/servuo/ServUO"
           EOF
