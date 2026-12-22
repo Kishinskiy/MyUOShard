@@ -29,7 +29,7 @@ using Server.Spells.Sixth;
 using Server.Spells.SkillMasteries;
 using Server.Spells.Spellweaving;
 using Server.Targeting;
-// using Server.Engines.Quests; 
+// using Server.Engines.Quests;
 #endregion
 
 namespace Server.Mobiles
@@ -376,7 +376,7 @@ namespace Server.Mobiles
 
         public virtual Faction FactionAllegiance { get { return null; } }
 
-        public virtual int DefaultHitsRegen 
+        public virtual int DefaultHitsRegen
         {
             get
             {
@@ -759,23 +759,23 @@ namespace Server.Mobiles
         private SkillName _Mastery;
 
         [CommandProperty(AccessLevel.GameMaster)]
-		public SkillName Mastery 
-		{
-			get { return _Mastery; } 
-			set
-			{
-				var old = _Mastery;
-				_Mastery = value;
+        public SkillName Mastery
+        {
+            get { return _Mastery; }
+            set
+            {
+                var old = _Mastery;
+                _Mastery = value;
 
                 if (old != _Mastery)
                 {
                     UpdateMasteryInfo();
                 }
-			}
-		}
-		
-		public virtual MasteryInfo[] Masteries { get; set; }
-		public DateTime NextMastery { get; set; }
+            }
+        }
+
+        public virtual MasteryInfo[] Masteries { get; set; }
+        public DateTime NextMastery { get; set; }
 
         public void UpdateMasteryInfo()
         {
@@ -920,28 +920,28 @@ namespace Server.Mobiles
 
         [CommandProperty(AccessLevel.GameMaster)]
         public bool IsParagon
-		{
-			get{ return m_Paragon; }
-			set
-			{
-				if (m_Paragon == value)
-				{
-					return;
-				}
-				else if (value)
-				{
-					Paragon.Convert(this);
-				}
-				else
-				{
-					Paragon.UnConvert(this);
-				}
+        {
+            get { return m_Paragon; }
+            set
+            {
+                if (m_Paragon == value)
+                {
+                    return;
+                }
+                else if (value)
+                {
+                    Paragon.Convert(this);
+                }
+                else
+                {
+                    Paragon.UnConvert(this);
+                }
 
-				m_Paragon = value;
+                m_Paragon = value;
 
-				InvalidateProperties();
-			}
-		}
+                InvalidateProperties();
+            }
+        }
 
         [CommandProperty(AccessLevel.GameMaster)]
         public bool IsChampionSpawn
@@ -949,15 +949,15 @@ namespace Server.Mobiles
             get { return m_IsChampionSpawn; }
             set
             {
-				if (m_IsChampionSpawn != value)
-				{
-	                if (!m_IsChampionSpawn && value)
-	                    SetToChampionSpawn();
-	
-	                m_IsChampionSpawn = value;
+                if (m_IsChampionSpawn != value)
+                {
+                    if (!m_IsChampionSpawn && value)
+                        SetToChampionSpawn();
+
+                    m_IsChampionSpawn = value;
 
                     OnChampionSpawnChange();
-				}
+                }
             }
         }
 
@@ -997,11 +997,11 @@ namespace Server.Mobiles
                         InitialFocus = (Mobile)value;
                     }
                 }
-                else if (AttacksFocus && 
-                        initialFocus != null && 
-                        value != initialFocus && 
-                        !initialFocus.Hidden &&  
-                        Map == initialFocus.Map && 
+                else if (AttacksFocus &&
+                        initialFocus != null &&
+                        value != initialFocus &&
+                        !initialFocus.Hidden &&
+                        Map == initialFocus.Map &&
                         InRange(initialFocus.Location, RangePerception))
                 {
                     //Keeps focus
@@ -1064,21 +1064,21 @@ namespace Server.Mobiles
         public virtual bool CanFly { get { return false; } }
 
         public virtual bool CanAutoStable
-		{ 
-			get 
-			{
-				if(!(ControlMaster is PlayerMobile))
-					return false;
+        {
+            get
+            {
+                if (!(ControlMaster is PlayerMobile))
+                    return false;
 
-				if(Allured || Summoned)
-					return false;
+                if (Allured || Summoned)
+                    return false;
 
-				if(this is IMount && ((IMount)this).Rider != null)
-					return false;
+                if (this is IMount && ((IMount)this).Rider != null)
+                    return false;
 
-				return true;
-			}
-		}
+                return true;
+            }
+        }
 
         public virtual bool TaintedLifeAura { get { return false; } }
         public virtual bool BreathImmune { get { return false; } }
@@ -1179,7 +1179,7 @@ namespace Server.Mobiles
         public virtual OppositionGroup OppositionGroup { get { return null; } }
 
         // Tribe Opposition stuff
-        public virtual TribeType Tribe{ get{ return TribeType.None ; } } // What opposition list am I in?
+        public virtual TribeType Tribe { get { return TribeType.None; } } // What opposition list am I in?
 
         public virtual bool IsTribeEnemy(Mobile m)
         {
@@ -1191,7 +1191,7 @@ namespace Server.Mobiles
 
             BaseCreature c = (BaseCreature)m;
 
-            switch(Tribe)
+            switch (Tribe)
             {
                 case TribeType.Terathan: return (c.Tribe == TribeType.Ophidian);
                 case TribeType.Ophidian: return (c.Tribe == TribeType.Terathan);
@@ -1233,44 +1233,44 @@ namespace Server.Mobiles
             }
         }
 
-		public virtual bool IsFriend(Mobile m)
-		{
-			if (Core.TOL)
-			{
-				if (Tribe != TribeType.None && IsTribeEnemy(m))
-				{
-					return false;
-				}
-			}
-			else
-			{
-				OppositionGroup g = OppositionGroup;
+        public virtual bool IsFriend(Mobile m)
+        {
+            if (Core.TOL)
+            {
+                if (Tribe != TribeType.None && IsTribeEnemy(m))
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                OppositionGroup g = OppositionGroup;
 
-				if (g != null && g.IsEnemy(this, m))
-				{
-					return false;
-				}
-			}
+                if (g != null && g.IsEnemy(this, m))
+                {
+                    return false;
+                }
+            }
 
-			if (!(m is BaseCreature))
-			{
-				return false;
-			}
+            if (!(m is BaseCreature))
+            {
+                return false;
+            }
 
-			BaseCreature c = (BaseCreature)m;
+            BaseCreature c = (BaseCreature)m;
 
-			if (m_iTeam != c.m_iTeam)
-			{
-				return false;
-			}
-/*
-			if (c.Combatant == this)
-			{
-				return false;
-			}
-*/
-			return ((m_bSummoned || m_bControlled) == (c.m_bSummoned || c.m_bControlled));
-		}
+            if (m_iTeam != c.m_iTeam)
+            {
+                return false;
+            }
+            /*
+                        if (c.Combatant == this)
+                        {
+                            return false;
+                        }
+            */
+            return ((m_bSummoned || m_bControlled) == (c.m_bSummoned || c.m_bControlled));
+        }
         #endregion
 
         #region Allegiance
@@ -1318,22 +1318,22 @@ namespace Server.Mobiles
         }
         #endregion
 
-		public virtual bool IsEnemy(Mobile m)
-		{
-			XmlIsEnemy a = (XmlIsEnemy)XmlAttach.FindAttachment(this, typeof(XmlIsEnemy));
+        public virtual bool IsEnemy(Mobile m)
+        {
+            XmlIsEnemy a = (XmlIsEnemy)XmlAttach.FindAttachment(this, typeof(XmlIsEnemy));
 
-			if (a != null)
-			{
-				return a.IsEnemy(m);
-			}
+            if (a != null)
+            {
+                return a.IsEnemy(m);
+            }
 
-			if (m is BaseGuard)
-			{
-				return false;
-			}
+            if (m is BaseGuard)
+            {
+                return false;
+            }
 
-			if (Combatant != m)
-			{
+            if (Combatant != m)
+            {
                 if (m is PlayerMobile && ((PlayerMobile)m).HonorActive)
                 {
                     return false;
@@ -1343,24 +1343,24 @@ namespace Server.Mobiles
                 {
                     return false;
                 }
-			}
+            }
 
-			if (Core.TOL)
-			{
-				if (Tribe != TribeType.None && IsTribeEnemy(m))
-				{
-					return true;
-				}
-			}
-			else
-			{
-				OppositionGroup g = OppositionGroup;
+            if (Core.TOL)
+            {
+                if (Tribe != TribeType.None && IsTribeEnemy(m))
+                {
+                    return true;
+                }
+            }
+            else
+            {
+                OppositionGroup g = OppositionGroup;
 
-				if (g != null && g.IsEnemy(this, m))
-				{
-					return true;
-				}
-			}
+                if (g != null && g.IsEnemy(this, m))
+                {
+                    return true;
+                }
+            }
 
             BaseCreature c = m as BaseCreature;
 
@@ -1406,20 +1406,20 @@ namespace Server.Mobiles
                 return false;
             }
 
-			// Faction Allied Players/Pets are not my enemies
-			if (GetFactionAllegiance(m) == Allegiance.Ally)
-			{
-				return false;
-			}
+            // Faction Allied Players/Pets are not my enemies
+            if (GetFactionAllegiance(m) == Allegiance.Ally)
+            {
+                return false;
+            }
 
-			Ethic ourEthic = EthicAllegiance;
-			Player pl = Ethics.Player.Find(m, true);
+            Ethic ourEthic = EthicAllegiance;
+            Player pl = Ethics.Player.Find(m, true);
 
-			// Ethic Allied Players/Pets are not my enemies
-			if (pl != null && pl.IsShielded && (ourEthic == null || ourEthic == pl.Ethic))
-			{
-				return false;
-			}
+            // Ethic Allied Players/Pets are not my enemies
+            if (pl != null && pl.IsShielded && (ourEthic == null || ourEthic == pl.Ethic))
+            {
+                return false;
+            }
 
             if (c == null)
             {
@@ -1436,36 +1436,36 @@ namespace Server.Mobiles
             }
 
             if (c is Server.Engines.Quests.Haven.MilitiaFighter)
-			{
-				return true;
-			}
+            {
+                return true;
+            }
 
-			BaseCreature t = this;
+            BaseCreature t = this;
 
-			// Summons should have same rules as their master
-			if (c.m_bSummoned && c.SummonMaster != null && c.SummonMaster is BaseCreature)
-			{
-				c = c.SummonMaster as BaseCreature;
-			}
+            // Summons should have same rules as their master
+            if (c.m_bSummoned && c.SummonMaster != null && c.SummonMaster is BaseCreature)
+            {
+                c = c.SummonMaster as BaseCreature;
+            }
 
-			// Summons should have same rules as their master
-			if (t.m_bSummoned && t.SummonMaster != null && t.SummonMaster is BaseCreature)
-			{
-				t = t.SummonMaster as BaseCreature;
-			}
+            // Summons should have same rules as their master
+            if (t.m_bSummoned && t.SummonMaster != null && t.SummonMaster is BaseCreature)
+            {
+                t = t.SummonMaster as BaseCreature;
+            }
 
-			// Creatures on other teams are my enemies
-			if (t.m_iTeam != c.m_iTeam)
-			{
-				return true;
-			}
+            // Creatures on other teams are my enemies
+            if (t.m_iTeam != c.m_iTeam)
+            {
+                return true;
+            }
 
-			// If I'm summoned/controlled and they aren't summoned/controlled, they are my enemy
-			// If I'm not summoned/controlled and they are summoned/controlled, they are my enemy
+            // If I'm summoned/controlled and they aren't summoned/controlled, they are my enemy
+            // If I'm not summoned/controlled and they are summoned/controlled, they are my enemy
             // Summoned creatures must have masters to count as summoned here
-			return (((t.m_bSummoned && t.SummonMaster != null) || t.m_bControlled) !=
+            return (((t.m_bSummoned && t.SummonMaster != null) || t.m_bControlled) !=
                 ((c.m_bSummoned && c.SummonMaster != null) || c.m_bControlled));
-		}
+        }
 
         public override string ApplyNameSuffix(string suffix)
         {
@@ -1477,7 +1477,7 @@ namespace Server.Mobiles
                 }
                 else
                 {
-                    suffix = String.Concat( suffix, " (Paragon)" );
+                    suffix = String.Concat(suffix, " (Paragon)");
                 }
             }
 
@@ -1532,7 +1532,7 @@ namespace Server.Mobiles
             }
 
             int taming = (int)((useBaseSkill ? m.Skills[SkillName.AnimalTaming].Base : m.Skills[SkillName.AnimalTaming].Value) * 10);
-            int lore =   (int)((useBaseSkill ? m.Skills[SkillName.AnimalLore].Base : m.Skills[SkillName.AnimalLore].Value) * 10);
+            int lore = (int)((useBaseSkill ? m.Skills[SkillName.AnimalLore].Base : m.Skills[SkillName.AnimalLore].Value) * 10);
             int bonus = 0, chance = 700;
 
             if (Core.ML)
@@ -1781,7 +1781,7 @@ namespace Server.Mobiles
         {
             get
             {
-                if(_NavPoints == null)
+                if (_NavPoints == null)
                     _NavPoints = new Dictionary<Map, List<Point2D>>();
 
                 return _NavPoints;
@@ -2688,13 +2688,13 @@ namespace Server.Mobiles
                     goto case 27;
                 case 27: // Pet Slot Fix
                 case 26:
-                {
-                    CanMove = reader.ReadBool();
-                    _LockDirection = reader.ReadBool();
+                    {
+                        CanMove = reader.ReadBool();
+                        _LockDirection = reader.ReadBool();
 
-                    ApproachWait = reader.ReadBool();
-                    ApproachRange = reader.ReadInt();
-                }
+                        ApproachWait = reader.ReadBool();
+                        ApproachRange = reader.ReadInt();
+                    }
                     break;
             }
 
@@ -3255,7 +3255,7 @@ namespace Server.Mobiles
                  dropped is LeftLeg || dropped is Torso || dropped is RightArm || dropped is RightLeg || dropped is IronIngot ||
                  dropped is DullCopperIngot || dropped is ShadowIronIngot || dropped is CopperIngot || dropped is BronzeIngot ||
                  dropped is GoldIngot || dropped is AgapiteIngot || dropped is VeriteIngot || dropped is ValoriteIngot))*/
-                // Why do we need all this crap, when its checked in CheckFootPreference?
+            // Why do we need all this crap, when its checked in CheckFootPreference?
             {
                 Item f = dropped;
 
@@ -3393,10 +3393,10 @@ namespace Server.Mobiles
                 return true;
             }
 
-	        if (!from.InRange(Location, 2))
+            if (!from.InRange(Location, 2))
                 return base.OnDragDrop(from, dropped);
 
-	        bool gainedPath = false;
+            bool gainedPath = false;
 
             var honestySocket = dropped.GetSocket<HonestyItemSocket>();
 
@@ -3409,10 +3409,10 @@ namespace Server.Mobiles
                 return false;
             }
 
-	        from.SendMessage(gainedPath ? "You have gained a path in Honesty!" : "You have gained in Honesty.");
-	        SayTo(from, 1074582); //Ah!  You found my property.  Thank you for your honesty in returning it to me.
-	        dropped.Delete();
-	        return true;
+            from.SendMessage(gainedPath ? "You have gained a path in Honesty!" : "You have gained in Honesty.");
+            SayTo(from, 1074582); //Ah!  You found my property.  Thank you for your honesty in returning it to me.
+            dropped.Delete();
+            return true;
         }
 
         protected virtual BaseAI ForcedAI { get { return null; } }
@@ -3863,7 +3863,7 @@ namespace Server.Mobiles
         public DateTime BardEndTime { get; set; }
 
         [CommandProperty(AccessLevel.GameMaster)]
-        public double MinTameSkill 
+        public double MinTameSkill
         {
             get { return m_dMinTameSkill; }
             set
@@ -3884,7 +3884,7 @@ namespace Server.Mobiles
                         m_CurrentTameSkill = value;
                     }
                 }
-            } 
+            }
         }
 
         [CommandProperty(AccessLevel.GameMaster)]
@@ -4072,13 +4072,13 @@ namespace Server.Mobiles
                 level = 2;
             else if (total > 35)
                 level = 1;
-                
+
             return Poison.GetPoison(Math.Max(current, level));
         }
 
         private bool TryHitPoison()
         {
-            if(!PetTrainingHelper.Enabled || !Controlled)
+            if (!PetTrainingHelper.Enabled || !Controlled)
                 return HitPoisonChance >= Utility.RandomDouble();
 
             var profile = AbilityProfile;
@@ -4914,13 +4914,16 @@ namespace Server.Mobiles
 
         protected override void OnMapChange(Map oldMap)
         {
+            base.OnMapChange(oldMap);
+
             // Покрывает спавн в обход OnBeforeSpawn (SmartRespawn, ChampionSpawn,
             // Harrower.Spawn и прямые MoveToWorld).
-            Server.Custom.SoloBalanceHealth.ApplySpawnScaling(this);
+            if (Map != null && Map != Map.Internal)
+            {
+                Server.Custom.SoloBalanceHealth.ApplySpawnScaling(this);
+            }
 
             CheckAIActive();
-
-            base.OnMapChange(oldMap);
         }
 
         protected override void OnLocationChange(Point3D oldLocation)
@@ -5290,16 +5293,16 @@ namespace Server.Mobiles
                 Skills[name].Cap = Skills[name].Base;
             }
 
-            if (name == SkillName.Poisoning && Skills[name].Base > 0 && 
+            if (name == SkillName.Poisoning && Skills[name].Base > 0 &&
                 !Controlled &&
                 (AbilityProfile == null || !AbilityProfile.HasAbility(MagicalAbility.Poisoning)))
             {
                 SetMagicalAbility(MagicalAbility.Poisoning);
             }
 
-            if (!Controlled && name == SkillName.Magery && 
-                (AbilityProfile == null || !AbilityProfile.HasAbility(MagicalAbility.Magery)) && 
-                Skills[SkillName.Magery].Base > 0 && 
+            if (!Controlled && name == SkillName.Magery &&
+                (AbilityProfile == null || !AbilityProfile.HasAbility(MagicalAbility.Magery)) &&
+                Skills[SkillName.Magery].Base > 0 &&
                 (AI == AIType.AI_Mage || AI == AIType.AI_Necro || AI == AIType.AI_NecroMage || AI == AIType.AI_Mystic || AI == AIType.AI_Spellweaving))
 
             {
@@ -5326,7 +5329,7 @@ namespace Server.Mobiles
                 Skills[name].Cap = Skills[name].Base;
             }
 
-            if (name == SkillName.Poisoning && Skills[name].Base > 0 && 
+            if (name == SkillName.Poisoning && Skills[name].Base > 0 &&
                 !Controlled &&
                 (AbilityProfile == null || !AbilityProfile.HasAbility(MagicalAbility.Poisoning)))
             {
@@ -5334,8 +5337,8 @@ namespace Server.Mobiles
             }
 
             if (!Controlled && name == SkillName.Magery &&
-                (AbilityProfile == null || !AbilityProfile.HasAbility(MagicalAbility.Magery)) && 
-                Skills[SkillName.Magery].Base > 0 && 
+                (AbilityProfile == null || !AbilityProfile.HasAbility(MagicalAbility.Magery)) &&
+                Skills[SkillName.Magery].Base > 0 &&
                 (AI == AIType.AI_Mage || AI == AIType.AI_Necro || AI == AIType.AI_NecroMage || AI == AIType.AI_Mystic || AI == AIType.AI_Spellweaving))
 
             {
@@ -5984,10 +5987,10 @@ namespace Server.Mobiles
             {
                 if (treasureLevel >= 0)
                 {
-					if (m_Paragon && Paragon.ChestChance > Utility.RandomDouble())
-					{
-						PackItem( new ParagonChest( this.Name, treasureLevel ) );
-					}
+                    if (m_Paragon && Paragon.ChestChance > Utility.RandomDouble())
+                    {
+                        PackItem(new ParagonChest(this.Name, treasureLevel));
+                    }
                     else if (TreasureMapChance >= Utility.RandomDouble())
                     {
                         Map map = Map;
@@ -6311,11 +6314,11 @@ namespace Server.Mobiles
         private bool m_Allured;
 
         [CommandProperty(AccessLevel.GameMaster)]
-        public bool Allured 
-        { 
-            get { return m_Allured; } 
-            set 
-            { 
+        public bool Allured
+        {
+            get { return m_Allured; }
+            set
+            {
                 m_Allured = value;
 
                 if (value && Backpack != null)
@@ -6873,7 +6876,7 @@ namespace Server.Mobiles
             creature.Hits = creature.HitsMaxSeed;
 
             return true;
-        }        
+        }
 
         private static bool EnableRummaging = true;
 
@@ -7141,17 +7144,17 @@ namespace Server.Mobiles
         private long m_NextPeace;
         private long m_NextProvoke;
 
-        public virtual bool CanDiscord 
-        { 
-            get 
+        public virtual bool CanDiscord
+        {
+            get
             {
                 if (Controlled && AbilityProfile != null)
                 {
                     return AbilityProfile.HasAbility(MagicalAbility.Discordance);
                 }
 
-                return false; 
-            } 
+                return false;
+            }
         }
 
         public virtual bool CanPeace { get { return false; } }
@@ -7361,16 +7364,16 @@ namespace Server.Mobiles
         public virtual bool TeleportsPets { get { return false; } }
 
         private static int[] m_Offsets = new int[]
-			{
-				-1, -1,
-				-1,  0,
-				-1,  1,
-				0, -1,
-				0,  1,
-				1, -1,
-				1,  0,
-				1,  1
-			};
+            {
+                -1, -1,
+                -1,  0,
+                -1,  1,
+                0, -1,
+                0,  1,
+                1, -1,
+                1,  0,
+                1,  1
+            };
 
         public void TryTeleport()
         {

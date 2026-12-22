@@ -134,21 +134,35 @@ namespace Server.Custom
         // Масштабирование характеристик при спавне (здоровье и запас маны)
         public static void ApplySpawnScaling(BaseCreature bc)
         {
-            if (bc == null || bc.SoloBalanceScaled || !IsValidTarget(bc))
+            if (bc == null || bc.SoloBalanceScaled || bc.Map == null || bc.Map == Map.Internal || !IsValidTarget(bc))
                 return;
 
-            int originalHits = bc.SoloBalanceOriginalHitsMax;
-            int originalMana = bc.SoloBalanceOriginalManaMax;
-
-            bc.SoloBalanceBaseHitsMax = originalHits;
-            bc.SoloBalanceBaseManaMax = originalMana;
-            bc.SoloBalanceIsBoss = IsBossCore(bc);
-
-            int scaledHits = ScaleHits(bc, originalHits);
-            int scaledMana = ScaleMana(bc, originalMana);
-
+            // Ставим флаг сразу, чтобы повторные вызовы (OnMapChange + OnLocationChange + OnBeforeSpawn)
+            // не запланировали дублирующие таймеры.
             bc.SoloBalanceScaled = true;
-            bc.ApplySoloBalanceScaledStats(scaledHits, scaledMana);
+
+            Timer.DelayCall(TimeSpan.Zero, () =>
+            {
+                if (bc == null || bc.Deleted || bc.Map == null || bc.Map == Map.Internal || !IsValidTarget(bc))
+                {
+                    if (bc != null && !bc.Deleted)
+                        bc.SoloBalanceScaled = false;
+
+                    return;
+                }
+
+                int originalHits = bc.SoloBalanceOriginalHitsMax;
+                int originalMana = bc.SoloBalanceOriginalManaMax;
+
+                bc.SoloBalanceBaseHitsMax = originalHits;
+                bc.SoloBalanceBaseManaMax = originalMana;
+                bc.SoloBalanceIsBoss = IsBossCore(bc);
+
+                int scaledHits = ScaleHits(bc, originalHits);
+                int scaledMana = ScaleMana(bc, originalMana);
+
+                bc.ApplySoloBalanceScaledStats(scaledHits, scaledMana);
+            });
         }
 
         // Возврат исходных характеристик при приручении. Вызывается до OnAfterTame,
@@ -260,65 +274,65 @@ namespace Server.Custom
         public static double ParagonPassiveHealMultiplier => Config.Get("SoloBalance.ParagonPassiveHealMultiplier", 0.25);
         public static double RegularPassiveHealMultiplier => Config.Get("SoloBalance.RegularPassiveHealMultiplier", 0.50);
 
-		// 4. Урезание пассивного восстановления здоровья (вызывается в OnHeal)
-		public static void ScalePassiveHeal(BaseCreature bc, Mobile healer, ref int amount)
-		{
-			if (!IsValidTarget(bc) || amount <= 0)
-				return;
+        // 4. Урезание пассивного восстановления здоровья (вызывается в OnHeal)
+        public static void ScalePassiveHeal(BaseCreature bc, Mobile healer, ref int amount)
+        {
+            if (!IsValidTarget(bc) || amount <= 0)
+                return;
 
-			// Не режем лечение, если монстра намеренно лечит игрок (например, для прокачки скилла)
-			if (healer != null && healer.Player)
-				return;
+            // Не режем лечение, если монстра намеренно лечит игрок (например, для прокачки скилла)
+            if (healer != null && healer.Player)
+                return;
 
-			double multiplier = RegularPassiveHealMultiplier;
+            double multiplier = RegularPassiveHealMultiplier;
 
-			if (IsBoss(bc))
-				multiplier = BossPassiveHealMultiplier;
-			else if (bc.IsParagon)
-				multiplier = ParagonPassiveHealMultiplier;
+            if (IsBoss(bc))
+                multiplier = BossPassiveHealMultiplier;
+            else if (bc.IsParagon)
+                multiplier = ParagonPassiveHealMultiplier;
 
-			amount = (int)Math.Round(amount * multiplier);
-		}
+            amount = (int)Math.Round(amount * multiplier);
+        }
 
-		// Регенерация маны
+        // Регенерация маны
         public static double BossManaRegenMultiplier => Config.Get("SoloBalance.BossManaRegenMultiplier", 0.15);
         public static double ParagonManaRegenMultiplier => Config.Get("SoloBalance.ParagonManaRegenMultiplier", 0.30);
         public static double RegularManaRegenMultiplier => Config.Get("SoloBalance.RegularManaRegenMultiplier", 0.60);
-		
+
         // Запас маны при спавне
         public static double BossManaPoolMultiplier => Config.Get("SoloBalance.BossManaPoolMultiplier", 0.25);
         public static double ParagonManaPoolMultiplier => Config.Get("SoloBalance.ParagonManaPoolMultiplier", 0.50);
         public static double RegularManaPoolMultiplier => Config.Get("SoloBalance.RegularManaPoolMultiplier", 0.75);
-		
+
         // 5. Замедление регенерации маны (интервал между тиками)
         public static TimeSpan ScaleManaRegen(BaseCreature bc, TimeSpan originalRate)
         {
             if (!IsValidTarget(bc) || originalRate <= TimeSpan.Zero)
                 return originalRate;
-		
+
             double multiplier = RegularManaRegenMultiplier;
-		
+
             if (IsBoss(bc))
                 multiplier = BossManaRegenMultiplier;
             else if (bc.IsParagon)
                 multiplier = ParagonManaRegenMultiplier;
-		
+
             return ScaleRegenDelay(originalRate, multiplier);
         }
-		
+
         // 6. Уменьшение максимального запаса маны при спавне
         public static int ScaleMana(BaseCreature bc, int originalMana)
         {
             if (!IsValidTarget(bc) || originalMana <= 10)
                 return originalMana;
-		
+
             double multiplier = RegularManaPoolMultiplier;
-		
+
             if (IsBoss(bc))
                 multiplier = BossManaPoolMultiplier;
             else if (bc.IsParagon)
                 multiplier = ParagonManaPoolMultiplier;
-		
+
             return Math.Max(10, (int)Math.Round(originalMana * multiplier));
         }
     }
