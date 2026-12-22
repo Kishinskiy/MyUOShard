@@ -29,11 +29,7 @@ namespace Server.Engines.Despise
             {
                 default:
                     {
-                        if (m_Creature.ControlOrder != OrderType.Follow)
-                        {
-                            m_Creature.ControlOrder = OrderType.Follow;
-                        }
-
+                        m_Creature.ControlOrder = OrderType.Follow;
                         DoOrderFollow();
                     }
                     break;
@@ -119,11 +115,7 @@ namespace Server.Engines.Despise
 
             if (m_Creature.Combatant == null)
             {
-                if (m_Creature.ControlOrder != OrderType.Follow)
-                {
-                    m_Creature.ControlOrder = OrderType.Follow;
-                }
-
+                m_Creature.ControlOrder = OrderType.Follow;
                 m_Creature.ControlTarget = m_Creature.ControlMaster;
                 Action = ActionType.Guard;
                 DoOrderFollow();
@@ -184,7 +176,7 @@ namespace Server.Engines.Despise
 
             foreach (Mobile m in eable)
             {
-                if (m_Creature.CanSee(m) && m_Creature.InLOS(m) && (m is DespiseCreature || m is DespiseBoss))
+                if (m is DespiseCreature || m is DespiseBoss)
                 {
                     DespiseCreature dc = m as DespiseCreature;
 
@@ -218,7 +210,7 @@ namespace Server.Engines.Despise
             {
                 p = m_Creature.Orb.GetAnchorActual();
 
-                if (m_Creature.InRange(p, range + 1))
+                if (m_Creature.InRange(p, range))
                 {
                     return false;
                 }
@@ -261,11 +253,7 @@ namespace Server.Engines.Despise
             {
                 default:
                     {
-                        if (m_Creature.ControlOrder != OrderType.Follow)
-                        {
-                            m_Creature.ControlOrder = OrderType.Follow;
-                        }
-
+                        m_Creature.ControlOrder = OrderType.Follow;
                         DoOrderFollow();
                     }
                     break;
@@ -351,11 +339,7 @@ namespace Server.Engines.Despise
 
             if (m_Creature.Combatant == null)
             {
-                if (m_Creature.ControlOrder != OrderType.Follow)
-                {
-                    m_Creature.ControlOrder = OrderType.Follow;
-                }
-
+                m_Creature.ControlOrder = OrderType.Follow;
                 m_Creature.ControlTarget = m_Creature.ControlMaster;
                 Action = ActionType.Guard;
                 DoOrderFollow();
@@ -416,7 +400,7 @@ namespace Server.Engines.Despise
 
             foreach (Mobile m in eable)
             {
-                if (m_Creature.CanSee(m) && m_Creature.InLOS(m) && (m is DespiseCreature || m is DespiseBoss))
+                if (m is DespiseCreature || m is DespiseBoss)
                 {
                     DespiseCreature dc = m as DespiseCreature;
 
@@ -450,7 +434,7 @@ namespace Server.Engines.Despise
             {
                 p = m_Creature.Orb.GetAnchorActual();
 
-                if (m_Creature.InRange(p, range + 1))
+                if (m_Creature.InRange(p, range))
                 {
                     return false;
                 }
