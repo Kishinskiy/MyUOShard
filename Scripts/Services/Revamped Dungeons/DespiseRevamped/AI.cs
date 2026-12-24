@@ -29,7 +29,11 @@ namespace Server.Engines.Despise
             {
                 default:
                     {
-                        m_Creature.ControlOrder = OrderType.Follow;
+                        if (m_Creature.ControlOrder != OrderType.Follow)
+                        {
+                            m_Creature.ControlOrder = OrderType.Follow;
+                        }
+
                         DoOrderFollow();
                     }
                     break;
@@ -115,7 +119,11 @@ namespace Server.Engines.Despise
 
             if (m_Creature.Combatant == null)
             {
-                m_Creature.ControlOrder = OrderType.Follow;
+                if (m_Creature.ControlOrder != OrderType.Follow)
+                {
+                    m_Creature.ControlOrder = OrderType.Follow;
+                }
+
                 m_Creature.ControlTarget = m_Creature.ControlMaster;
                 Action = ActionType.Guard;
                 DoOrderFollow();
@@ -253,7 +261,11 @@ namespace Server.Engines.Despise
             {
                 default:
                     {
-                        m_Creature.ControlOrder = OrderType.Follow;
+                        if (m_Creature.ControlOrder != OrderType.Follow)
+                        {
+                            m_Creature.ControlOrder = OrderType.Follow;
+                        }
+
                         DoOrderFollow();
                     }
                     break;
@@ -339,7 +351,11 @@ namespace Server.Engines.Despise
 
             if (m_Creature.Combatant == null)
             {
-                m_Creature.ControlOrder = OrderType.Follow;
+                if (m_Creature.ControlOrder != OrderType.Follow)
+                {
+                    m_Creature.ControlOrder = OrderType.Follow;
+                }
+
                 m_Creature.ControlTarget = m_Creature.ControlMaster;
                 Action = ActionType.Guard;
                 DoOrderFollow();

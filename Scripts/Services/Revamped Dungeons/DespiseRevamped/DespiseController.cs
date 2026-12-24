@@ -26,6 +26,8 @@ namespace Server.Engines.Despise
         private bool m_Sequencing;
         private DateTime m_NextBossEncounter;
         private DespiseBoss m_Boss;
+        private Moongate m_BossGate;
+        private Timer m_BossGateTimer;
         private DateTime m_DeadLine;
         private Alignment m_SequenceAlignment;
         private bool m_PlayersInSequence;
@@ -369,6 +371,8 @@ namespace Server.Engines.Despise
             if (m_Boss != null && !m_Boss.Deleted)
                 m_Boss.Delete();
 
+            EndBossGateTimer();
+            DeleteBossGate();
             m_Boss = null;
             m_PlayersInSequence = false;
             EndCleanupTimer();
@@ -404,7 +408,43 @@ namespace Server.Engines.Despise
             EndSequenceTimer();
             SendRegionMessage(m_LowerRegion, 1153343); // The battle has ended. The battlefield will be cleared in five minutes and you will be returned to your home base at that time.
 
+            EndBossGateTimer();
+            m_BossGateTimer = Timer.DelayCall(TimeSpan.FromSeconds(10), CreateBossGate);
+
             BeginCleanupTimer();
+        }
+
+        private void EndBossGateTimer()
+        {
+            if (m_BossGateTimer != null)
+            {
+                m_BossGateTimer.Stop();
+                m_BossGateTimer = null;
+            }
+        }
+
+        private void CreateBossGate()
+        {
+            m_BossGateTimer = null;
+            DeleteBossGate();
+
+            m_BossGate = new Moongate(new Point3D(1336, 1997, 5), Map.Trammel);
+            m_BossGate.MoveToWorld(BossLocation, Map.Trammel);
+            WeakEntityCollection.Add("despise", m_BossGate);
+
+            Effects.PlaySound(BossLocation, Map.Trammel, 0x1FE);
+        }
+
+        private void DeleteBossGate()
+        {
+            if (m_BossGate == null)
+                return;
+
+            if (!m_BossGate.Deleted)
+                m_BossGate.Delete();
+
+            WeakEntityCollection.Remove("despise", m_BossGate);
+            m_BossGate = null;
         }
 
         private void SendRegionMessage(DespiseRegion region, int cliloc)
@@ -662,13 +702,14 @@ namespace Server.Engines.Despise
         public override void Serialize(GenericWriter writer)
         {
             base.Serialize(writer);
-            writer.Write((int)5);
+            writer.Write((int)6);
 
             writer.Write(m_Enabled);
             writer.Write(m_NextBossEncounter);
             writer.Write(m_Boss);
             writer.Write(m_DeadLine);
             writer.Write((int)m_SequenceAlignment);
+            writer.Write(m_BossGate);
         }
 
         public override void Deserialize(GenericReader reader)
@@ -685,6 +726,9 @@ namespace Server.Engines.Despise
 			m_Boss = reader.ReadMobile() as DespiseBoss;
 			m_DeadLine = reader.ReadDateTime();
 			m_SequenceAlignment = (Alignment)reader.ReadInt();
+
+            if (version >= 6)
+                m_BossGate = reader.ReadItem() as Moongate;
 
             if(version < 4)
                 Timer.DelayCall(TimeSpan.FromSeconds(30), CheckSpawnersVersion3);
@@ -735,6 +779,9 @@ namespace Server.Engines.Despise
 			}
 			else if (m_DeadLine != DateTime.MinValue)
 			{
+                if (m_BossGate == null)
+                    m_BossGateTimer = Timer.DelayCall(TimeSpan.FromSeconds(10), CreateBossGate);
+
 				BeginCleanupTimer();
 				return;
 			}

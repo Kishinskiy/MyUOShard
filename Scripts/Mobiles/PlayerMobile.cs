@@ -3556,6 +3556,9 @@ namespace Server.Mobiles
 
         public override bool IsBeneficialCriminal(Mobile target)
         {
+            if (!target.Criminal && target is Server.Engines.Despise.DespiseCreature)
+                return false;
+
             if (!target.Criminal && target is BaseCreature && ((BaseCreature)target).GetMaster() == this)
                 return false;
 
