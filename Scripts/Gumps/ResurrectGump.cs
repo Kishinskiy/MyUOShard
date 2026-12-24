@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Server.Custom;
 using Server.Items;
 using Server.Mobiles;
 using Server.Network;
@@ -24,50 +25,59 @@ namespace Server.Gumps
         private readonly bool m_FromSacrifice;
         private readonly double m_HitsScalar;
         private readonly ResurrectMessage m_Msg;
+        private readonly bool m_BypassDeathCooldown;
 
         private Action<Mobile> m_Callback;
 
+        internal Item ResurrectionAnchor { get; set; }
+
         public ResurrectGump(Mobile owner)
-            : this(owner, owner, ResurrectMessage.Generic, false)
+            : this(owner, owner, ResurrectMessage.Generic, false, 0.0, null, false)
         {
         }
 
         public ResurrectGump(Mobile owner, double hitsScalar)
-            : this(owner, owner, ResurrectMessage.Generic, false, hitsScalar, null)
+            : this(owner, owner, ResurrectMessage.Generic, false, hitsScalar, null, true)
         {
         }
 
         public ResurrectGump(Mobile owner, bool fromSacrifice)
-            : this(owner, owner, ResurrectMessage.Generic, fromSacrifice)
+            : this(owner, owner, ResurrectMessage.Generic, fromSacrifice, 0.0, null, false)
         {
         }
 
         public ResurrectGump(Mobile owner, Mobile healer)
-            : this(owner, healer, ResurrectMessage.Generic, false)
+            : this(owner, healer, ResurrectMessage.Generic, false, 0.0, null, healer is PlayerMobile && healer != owner)
         {
         }
 
         public ResurrectGump(Mobile owner, ResurrectMessage msg)
-            : this(owner, owner, msg, false)
+            : this(owner, owner, msg, false, 0.0, null, false)
         {
         }
 
         public ResurrectGump(Mobile owner, Mobile healer, ResurrectMessage msg)
-            : this(owner, healer, msg, false)
+            : this(owner, healer, msg, false, 0.0, null, healer is PlayerMobile && healer != owner)
         {
         }
 
         public ResurrectGump(Mobile owner, Mobile healer, ResurrectMessage msg, bool fromSacrifice)
-            : this(owner, healer, msg, fromSacrifice, 0.0, null)
+            : this(owner, healer, msg, fromSacrifice, 0.0, null, false)
         {
         }
 
         public ResurrectGump(Mobile owner, Mobile healer, ResurrectMessage msg, bool fromSacrifice, double hitsScalar, Action<Mobile> callback)
+            : this(owner, healer, msg, fromSacrifice, hitsScalar, callback, false)
+        {
+        }
+
+        public ResurrectGump(Mobile owner, Mobile healer, ResurrectMessage msg, bool fromSacrifice, double hitsScalar, Action<Mobile> callback, bool bypassDeathCooldown)
             : base(100, 0)
         {
             m_Healer = healer;
             m_FromSacrifice = fromSacrifice;
             m_HitsScalar = hitsScalar;
+            m_BypassDeathCooldown = bypassDeathCooldown;
 
             m_Msg = msg;
 
@@ -158,14 +168,35 @@ namespace Server.Gumps
                 PlayerMobile pm = from as PlayerMobile;
                 if (null != pm && pm.Region.IsPartOf("Abyss"))
                 {
-                    pm.Location = pm.SSSeedLocation;
-                    pm.Map = pm.SSSeedMap;
-                    if (null != pm.Corpse)
+                    if (!DeathCooldownSystem.CanResurrect(pm, true))
                     {
-                        pm.Corpse.Location = pm.Location;
-                        pm.Corpse.Map = pm.Map;
+                        DeathCooldownSystem.RunWhenReady(pm, "SilverSaplingGump", () =>
+                        {
+                            if (!pm.Deleted && !pm.Alive && pm.NetState != null && pm.Region.IsPartOf("Abyss") && pm.SSSeedExpire > DateTime.UtcNow)
+                            {
+                                pm.CloseGump(typeof(ResurrectGump));
+                                pm.SendGump(new ResurrectGump(pm, ResurrectMessage.SilverSapling));
+                            }
+                        });
+                        return;
                     }
-                    pm.Resurrect();
+
+                    Action finish = () =>
+                    {
+                        if (pm.Deleted || !pm.Region.IsPartOf("Abyss"))
+                            return;
+
+                        pm.Location = pm.SSSeedLocation;
+                        pm.Map = pm.SSSeedMap;
+                        if (null != pm.Corpse)
+                        {
+                            pm.Corpse.Location = pm.Location;
+                            pm.Corpse.Map = pm.Map;
+                        }
+                        pm.Resurrect();
+                    };
+
+                    DeathCooldownSystem.RunResurrection(pm, null, null, finish, null, false);
                 }
                 return;
             }
@@ -178,6 +209,13 @@ namespace Server.Gumps
                     return;
                 }
 
+                bool bypassDeathCooldown = m_BypassDeathCooldown && DeathCooldownSystem.PlayerResurrectionBypass;
+
+                if (!bypassDeathCooldown && from is PlayerMobile && !DeathCooldownSystem.CanResurrect(from, true))
+                    return;
+
+                int paidPrice = 0;
+
                 if (m_Price > 0)
                 {
                     if (info.IsSwitched(1))
@@ -186,6 +224,7 @@ namespace Server.Gumps
                         {
                             from.SendLocalizedMessage(1060398, m_Price.ToString()); // ~1_AMOUNT~ gold has been withdrawn from your bank box.
                             from.SendLocalizedMessage(1060022, Banker.GetBalance(from).ToString()); // You have ~1_AMOUNT~ gold in cash remaining in your bank box.
+                            paidPrice = m_Price;
                         }
                         else
                         {
@@ -200,91 +239,122 @@ namespace Server.Gumps
                     }
                 }
 
-                from.PlaySound(0x214);
-                from.FixedEffect(0x376A, 10, 16);
-
-                from.Resurrect();
-
-                if (m_Healer != null && from != m_Healer)
+                Action refundPrice = null;
+                if (paidPrice > 0)
                 {
-                    VirtueLevel level = VirtueHelper.GetLevel(m_Healer, VirtueName.Compassion);
-
-                    switch( level )
+                    refundPrice = () =>
                     {
-                        case VirtueLevel.Seeker:
-                            from.Hits = AOS.Scale(from.HitsMax, 20);
-                            break;
-                        case VirtueLevel.Follower:
-                            from.Hits = AOS.Scale(from.HitsMax, 40);
-                            break;
-                        case VirtueLevel.Knight:
-                            from.Hits = AOS.Scale(from.HitsMax, 80);
-                            break;
-                    }
+                        Banker.Deposit(from, paidPrice);
+                        from.SendMessage(0x22, $"Оплата за воскрешение возвращена в банк: {paidPrice} золота.");
+                    };
                 }
 
-                if (m_FromSacrifice && from is PlayerMobile)
+                Action finish = () => CompleteResurrection(from);
+
+                if (bypassDeathCooldown)
                 {
-                    ((PlayerMobile)from).AvailableResurrects -= 1;
-
-                    Container pack = from.Backpack;
-                    Container corpse = from.Corpse;
-
-                    if (pack != null && corpse != null)
-                    {
-                        List<Item> items = new List<Item>(corpse.Items);
-
-                        for (int i = 0; i < items.Count; ++i)
-                        {
-                            Item item = items[i];
-
-                            if (item.Layer != Layer.Hair && item.Layer != Layer.FacialHair && item.Movable)
-                                pack.DropItem(item);
-                        }
-                    }
+                    DeathCooldownSystem.RunBypassingCooldown(finish);
                 }
-
-                if (m_Healer != from && m_Healer is PlayerMobile && from is PlayerMobile)
+                else if (from is PlayerMobile)
                 {
-                    SpiritualityVirtue.OnHeal(m_Healer, 50);
+                    DeathCooldownSystem.RunResurrection((PlayerMobile)from, m_Healer, ResurrectionAnchor, finish, refundPrice);
                 }
-
-                if (from.Fame > 0)
+                else
                 {
-                    int amount = from.Fame / 10;
-
-                    Misc.Titles.AwardFame(from, -amount, true);
+                    finish();
                 }
-
-                if (!Core.AOS && from.ShortTermMurders >= 5)
-                {
-                    double loss = (100.0 - (4.0 + (from.ShortTermMurders / 5.0))) / 100.0; // 5 to 15% loss
-
-                    if (loss < 0.85)
-                        loss = 0.85;
-                    else if (loss > 0.95)
-                        loss = 0.95;
-
-                    if (from.RawStr * loss > 10)
-                        from.RawStr = (int)(from.RawStr * loss);
-                    if (from.RawInt * loss > 10)
-                        from.RawInt = (int)(from.RawInt * loss);
-                    if (from.RawDex * loss > 10)
-                        from.RawDex = (int)(from.RawDex * loss);
-
-                    for (int s = 0; s < from.Skills.Length; s++)
-                    {
-                        if (from.Skills[s].Base * loss > 35)
-                            from.Skills[s].Base *= loss;
-                    }
-                }
-
-                if (from.Alive && m_HitsScalar > 0)
-                    from.Hits = (int)(from.HitsMax * m_HitsScalar);
-
-                if (m_Callback != null)
-                    m_Callback(from);
             }
+        }
+
+        private void CompleteResurrection(Mobile from)
+        {
+            if (from == null || from.Deleted || from.Alive)
+                return;
+
+            from.PlaySound(0x214);
+            from.FixedEffect(0x376A, 10, 16);
+
+            from.Resurrect();
+
+            if (m_Healer != null && from != m_Healer)
+            {
+                VirtueLevel level = VirtueHelper.GetLevel(m_Healer, VirtueName.Compassion);
+
+                switch (level)
+                {
+                    case VirtueLevel.Seeker:
+                        from.Hits = AOS.Scale(from.HitsMax, 20);
+                        break;
+                    case VirtueLevel.Follower:
+                        from.Hits = AOS.Scale(from.HitsMax, 40);
+                        break;
+                    case VirtueLevel.Knight:
+                        from.Hits = AOS.Scale(from.HitsMax, 80);
+                        break;
+                }
+            }
+
+            if (m_FromSacrifice && from is PlayerMobile)
+            {
+                ((PlayerMobile)from).AvailableResurrects -= 1;
+
+                Container pack = from.Backpack;
+                Container corpse = from.Corpse;
+
+                if (pack != null && corpse != null)
+                {
+                    List<Item> items = new List<Item>(corpse.Items);
+
+                    for (int i = 0; i < items.Count; ++i)
+                    {
+                        Item item = items[i];
+
+                        if (item.Layer != Layer.Hair && item.Layer != Layer.FacialHair && item.Movable)
+                            pack.DropItem(item);
+                    }
+                }
+            }
+
+            if (m_Healer != from && m_Healer is PlayerMobile && from is PlayerMobile)
+            {
+                SpiritualityVirtue.OnHeal(m_Healer, 50);
+            }
+
+            if (from.Fame > 0)
+            {
+                int amount = from.Fame / 10;
+
+                Misc.Titles.AwardFame(from, -amount, true);
+            }
+
+            if (!Core.AOS && from.ShortTermMurders >= 5)
+            {
+                double loss = (100.0 - (4.0 + (from.ShortTermMurders / 5.0))) / 100.0; // 5 to 15% loss
+
+                if (loss < 0.85)
+                    loss = 0.85;
+                else if (loss > 0.95)
+                    loss = 0.95;
+
+                if (from.RawStr * loss > 10)
+                    from.RawStr = (int)(from.RawStr * loss);
+                if (from.RawInt * loss > 10)
+                    from.RawInt = (int)(from.RawInt * loss);
+                if (from.RawDex * loss > 10)
+                    from.RawDex = (int)(from.RawDex * loss);
+
+                for (int s = 0; s < from.Skills.Length; s++)
+                {
+                    if (from.Skills[s].Base * loss > 35)
+                        from.Skills[s].Base *= loss;
+                }
+            }
+
+            if (from.Alive && m_HitsScalar > 0)
+                from.Hits = (int)(from.HitsMax * m_HitsScalar);
+
+            if (m_Callback != null)
+                m_Callback(from);
         }
     }
 }

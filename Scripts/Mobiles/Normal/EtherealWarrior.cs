@@ -98,11 +98,14 @@ namespace Server.Mobiles
                     {
                         if (from.Map != null && from.Map.CanFit(from.Location, 16, false, false))
                         {
+                            if (!Server.Custom.DeathCooldownSystem.CanResurrect(from, true))
+                                return;
+
                             this.Direction = this.GetDirectionTo(from);
                             from.PlaySound(0x1F2);
                             from.FixedEffect(0x376A, 10, 16);
                             from.CloseGump(typeof(ResurrectGump));
-                            from.SendGump(new ResurrectGump(from, ResurrectMessage.Healer));
+                            from.SendGump(new ResurrectGump(from, this, ResurrectMessage.Healer));
                         }
                     }
                 }

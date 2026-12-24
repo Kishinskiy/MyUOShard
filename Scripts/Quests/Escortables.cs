@@ -1365,6 +1365,9 @@ namespace Server.Engines.Quests
 
         public virtual void OfferResurrection(Mobile m)
         {
+            if (!Server.Custom.DeathCooldownSystem.CanResurrect(m, true))
+                return;
+
             Direction = GetDirectionTo(m);
             Say(501224); // Thou hast strayed from the path of virtue, but thou still deservest a second chance.
 
@@ -1372,7 +1375,7 @@ namespace Server.Engines.Quests
             m.FixedEffect(0x376A, 10, 16);
 
             m.CloseGump(typeof(ResurrectGump));
-            m.SendGump(new ResurrectGump(m, ResurrectMessage.Healer));
+            m.SendGump(new ResurrectGump(m, this, ResurrectMessage.Healer));
         }
 
         public virtual void OfferHeal(PlayerMobile m)

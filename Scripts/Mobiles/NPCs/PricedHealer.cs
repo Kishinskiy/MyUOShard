@@ -58,6 +58,28 @@ namespace Server.Mobiles
 
         public override void OfferResurrection(Mobile m)
         {
+            if (!Server.Custom.DeathCooldownSystem.CanResurrect(m, true))
+            {
+                PlayerMobile pm = m as PlayerMobile;
+                if (pm != null)
+                {
+                    Server.Custom.DeathCooldownSystem.RunWhenReady(pm, this, () =>
+                    {
+                        if (Deleted || m == null || m.Deleted || m.Alive || m.NetState == null)
+                            return;
+
+                        if (!InRange(m, 2) || !InLOS(m) || !CheckResurrect(m))
+                            return;
+
+                        if (m.Map == null || !m.Map.CanFit(m.Location, 16, false, false))
+                            return;
+
+                        OfferResurrection(m);
+                    });
+                }
+                return;
+            }
+
             this.Direction = this.GetDirectionTo(m);
 
             m.PlaySound(0x214);

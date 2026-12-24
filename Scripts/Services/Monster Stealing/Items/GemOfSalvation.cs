@@ -33,25 +33,42 @@ namespace Server.Items
 
                 if (gem != null)
                 {
-                    Timer.DelayCall(TimeSpan.FromSeconds(2), () =>
-                    {
-                        if (DateTime.UtcNow < pm.NextGemOfSalvationUse)
-                        {
-                            TimeSpan left = pm.NextGemOfSalvationUse - DateTime.UtcNow;
-
-                            if (left >= TimeSpan.FromMinutes(1.0))
-                                pm.SendLocalizedMessage(1095131, ((left.Hours * 60) + left.Minutes).ToString()); // Your spirit lacks cohesion. You must wait ~1_minutes~ minutes before invoking the power of a Gem of Salvation.
-                            else
-                                pm.SendLocalizedMessage(1095130, left.Seconds.ToString()); // Your spirit lacks cohesion. You must wait ~1_seconds~ seconds before invoking the power of a Gem of Salvation.
-                        }
-                        else
-                        {
-                            pm.CloseGump(typeof(ResurrectGump));
-                            pm.SendGump(new GemResurrectGump(pm, gem));
-                        }
-                    });                    
+                    Timer.DelayCall(TimeSpan.FromSeconds(2), () => TryOfferResurrection(pm, gem));
                 }
             }
+        }
+
+        private static void TryOfferResurrection(PlayerMobile pm, GemOfSalvation gem)
+        {
+            if (pm == null || pm.Deleted || pm.Alive)
+                return;
+
+            if (gem == null || gem.Deleted || pm.Backpack == null || !gem.IsChildOf(pm.Backpack))
+                return;
+
+            if (pm.NetState == null)
+                return;
+
+            if (DateTime.UtcNow < pm.NextGemOfSalvationUse)
+            {
+                TimeSpan left = pm.NextGemOfSalvationUse - DateTime.UtcNow;
+
+                if (left >= TimeSpan.FromMinutes(1.0))
+                    pm.SendLocalizedMessage(1095131, ((left.Hours * 60) + left.Minutes).ToString()); // Your spirit lacks cohesion. You must wait ~1_minutes~ minutes before invoking the power of a Gem of Salvation.
+                else
+                    pm.SendLocalizedMessage(1095130, left.Seconds.ToString()); // Your spirit lacks cohesion. You must wait ~1_seconds~ seconds before invoking the power of a Gem of Salvation.
+
+                return;
+            }
+
+            if (!Server.Custom.DeathCooldownSystem.CanResurrect(pm, true))
+            {
+                Server.Custom.DeathCooldownSystem.RunWhenReady(pm, gem, () => TryOfferResurrection(pm, gem));
+                return;
+            }
+
+            pm.CloseGump(typeof(ResurrectGump));
+            pm.SendGump(new GemResurrectGump(pm, gem));
         }
 
         public GemOfSalvation(Serial serial)
@@ -96,14 +113,22 @@ namespace Server.Items
                     return;
                 }
 
-                m_Mobile.PlaySound(0x214);
-                m_Mobile.Resurrect();
+                System.Action finish = () =>
+                {
+                    if (m_Gem.Deleted || !m_Gem.IsChildOf(m_Mobile.Backpack))
+                        return;
 
-                m_Mobile.SendLocalizedMessage(1095132); // The gem infuses you with its power and is destroyed in the process.
+                    m_Mobile.PlaySound(0x214);
+                    m_Mobile.Resurrect();
 
-                m_Gem.Delete();
+                    m_Mobile.SendLocalizedMessage(1095132); // The gem infuses you with its power and is destroyed in the process.
 
-                m_Mobile.NextGemOfSalvationUse = DateTime.UtcNow + TimeSpan.FromHours(6);
+                    m_Gem.Delete();
+
+                    m_Mobile.NextGemOfSalvationUse = DateTime.UtcNow + TimeSpan.FromHours(6);
+                };
+
+                Server.Custom.DeathCooldownSystem.RunResurrection(m_Mobile, null, null, finish);
             }
         }
     }

@@ -31,8 +31,29 @@ namespace Server.Items
                 m.SendLocalizedMessage(500446); // That is too far away.
             else if (m.Map != null && m.Map.CanFit(m.Location, 16, false, false))
             {
+                if (!Server.Custom.DeathCooldownSystem.CanResurrect(m, true))
+                {
+                    PlayerMobile pm = m as PlayerMobile;
+                    if (pm != null)
+                    {
+                        Server.Custom.DeathCooldownSystem.RunWhenReady(pm, item, () =>
+                        {
+                            if (item == null || item.Deleted || m == null || m.Deleted || m.Alive || m.NetState == null)
+                                return;
+
+                            if (item.Map != m.Map || !m.InRange(item.GetWorldLocation(), ResurrectRange))
+                                return;
+
+                            Resurrect(m, item);
+                        });
+                    }
+                    return;
+                }
+
                 m.CloseGump(typeof(ResurrectGump));
-                m.SendGump(new ResurrectGump(m, ResurrectMessage.VirtueShrine));
+                ResurrectGump gump = new ResurrectGump(m, ResurrectMessage.VirtueShrine);
+                gump.ResurrectionAnchor = item;
+                m.SendGump(gump);
             }
             else
                 m.SendLocalizedMessage(502391); // Thou can not be resurrected there!

@@ -52,13 +52,32 @@ namespace Server.Engines.ArenaSystem
 
         public virtual void OfferResurrection(Mobile m)
         {
+            if (!Server.Custom.DeathCooldownSystem.CanResurrect(m, true))
+            {
+                PlayerMobile pm = m as PlayerMobile;
+                if (pm != null)
+                {
+                    Server.Custom.DeathCooldownSystem.RunWhenReady(pm, this, () =>
+                    {
+                        if (Deleted || m == null || m.Deleted || m.Alive || m.NetState == null)
+                            return;
+
+                        if (!InRange(m, 4) || !InLOS(m))
+                            return;
+
+                        OfferResurrection(m);
+                    });
+                }
+                return;
+            }
+
             Direction = GetDirectionTo(m);
 
             m.PlaySound(0x1F2);
             m.FixedEffect(0x376A, 10, 16);
 
             m.CloseGump(typeof(ResurrectGump));
-            m.SendGump(new ResurrectGump(m, ResurrectMessage.Healer));
+            m.SendGump(new ResurrectGump(m, this, ResurrectMessage.Healer));
         }
 
         public override void OnMovement(Mobile m, Point3D oldLocation)

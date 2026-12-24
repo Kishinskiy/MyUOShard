@@ -176,8 +176,12 @@ namespace Server.Items
 		
 		public override void OnMovement( Mobile m, Point3D oldLocation )
 		{
-			if(m.Player && CanRes(m) && !m.Alive && m.InRange(this.Location, 5))
-                m.SendGump(new ResurrectGump(m, m, ResurrectMessage.Generic, false, 0.0, Resurrect_Callback));
+			if(m.Player && CanRes(m) && !m.Alive && m.InRange(this.Location, 5) && Server.Custom.DeathCooldownSystem.CanResurrect(m, true))
+            {
+                ResurrectGump gump = new ResurrectGump(m, m, ResurrectMessage.Generic, false, 0.0, Resurrect_Callback);
+                gump.ResurrectionAnchor = this;
+                m.SendGump(gump);
+            }
 		}
 		
 		public void Resurrect_Callback(Mobile m)

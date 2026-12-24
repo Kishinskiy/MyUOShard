@@ -30,11 +30,16 @@ namespace Server.Items
         {
             if (!m.Alive && m.Map != null && m.Map.CanFit(m.Location, 16, false, false))
             {
+                if (!Server.Custom.DeathCooldownSystem.CanResurrect(m, true))
+                    return false;
+
                 m.PlaySound(0x214);
                 m.FixedEffect(0x376A, 10, 16);
 
                 m.CloseGump(typeof(ResurrectGump));
-                m.SendGump(new ResurrectGump(m));
+                ResurrectGump gump = new ResurrectGump(m);
+                gump.ResurrectionAnchor = this;
+                m.SendGump(gump);
             }
             else
             {

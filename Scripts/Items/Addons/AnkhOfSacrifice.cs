@@ -47,6 +47,19 @@ namespace Server.Items
             {
                 m.SendLocalizedMessage(1060197); // You are not dead, and thus cannot be resurrected!
             }
+            else if (!Server.Custom.DeathCooldownSystem.CanResurrect(m, true))
+            {
+                Server.Custom.DeathCooldownSystem.RunWhenReady(m, ankh, () =>
+                {
+                    if (ankh == null || ankh.Deleted || m == null || m.Deleted || m.Alive || m.NetState == null)
+                        return;
+
+                    if (ankh.Map != m.Map || !m.InRange(ankh.GetWorldLocation(), 2))
+                        return;
+
+                    Resurrect(m, ankh);
+                });
+            }
             else if (m.AnkhNextUse > DateTime.UtcNow)
             { 
                 TimeSpan delay = m.AnkhNextUse - DateTime.UtcNow;
@@ -59,7 +72,9 @@ namespace Server.Items
             else
             {
                 m.CloseGump(typeof(AnkhResurrectGump));
-                m.SendGump(new AnkhResurrectGump(m, ResurrectMessage.VirtueShrine));
+                AnkhResurrectGump gump = new AnkhResurrectGump(m, ResurrectMessage.VirtueShrine);
+                gump.ResurrectionAnchor = ankh;
+                m.SendGump(gump);
             }
         }
 
@@ -137,29 +152,14 @@ namespace Server.Items
         private class AnkhResurrectGump : ResurrectGump
         {
             public AnkhResurrectGump(Mobile owner, ResurrectMessage msg)
-                : base(owner, owner, msg, false)
-            {
-            }
-
-            public override void OnResponse(NetState state, RelayInfo info)
-            {
-                Mobile from = state.Mobile;
-
-                if (info.ButtonID == 1 || info.ButtonID == 2)
+                : base(owner, owner, msg, false, 0.0, mob =>
                 {
-                    if (from.Map == null || !from.Map.CanFit(from.Location, 16, false, false))
+                    if (mob is PlayerMobile)
                     {
-                        from.SendLocalizedMessage(502391); // Thou can not be resurrected there!
-                        return;
+                        ((PlayerMobile)mob).AnkhNextUse = DateTime.UtcNow + TimeSpan.FromHours(1);
                     }
-
-                    if (from is PlayerMobile)
-                    {
-                        ((PlayerMobile)from).AnkhNextUse = DateTime.UtcNow + TimeSpan.FromHours(1);
-                    }
-
-                    base.OnResponse(state, info);
-                }
+                })
+            {
             }
         }
     }

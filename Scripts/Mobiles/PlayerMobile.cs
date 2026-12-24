@@ -4033,7 +4033,20 @@ namespace Server.Mobiles
 			#region Stygian Abyss
 			if (Region.IsPartOf("Abyss") && SSSeedExpire > DateTime.UtcNow)
 			{
-				SendGump(new ResurrectGump(this, ResurrectMessage.SilverSapling));
+				if (Server.Custom.DeathCooldownSystem.CanResurrect(this, false))
+				{
+					SendGump(new ResurrectGump(this, ResurrectMessage.SilverSapling));
+				}
+				else
+				{
+					Server.Custom.DeathCooldownSystem.RunWhenReady(this, "SilverSaplingSeed", () =>
+					{
+						if (Deleted || Alive || NetState == null || !Region.IsPartOf("Abyss") || SSSeedExpire <= DateTime.UtcNow)
+							return;
+
+						SendGump(new ResurrectGump(this, ResurrectMessage.SilverSapling));
+					});
+				}
 			}
 
             if (LastKiller is BaseVoidCreature)
@@ -4502,6 +4515,9 @@ namespace Server.Mobiles
 
 			switch (version)
 			{
+                case 41:
+                    DeserializeDeathCooldown(reader);
+                    goto case 40;
                 case 40: // Version 40, moved gauntlet points, virtua artys and TOT turn ins to PointsSystem
                 case 39: // Version 39, removed ML quest save/load
                 case 38:
@@ -4968,7 +4984,9 @@ namespace Server.Mobiles
 
 			base.Serialize(writer);
 
-			writer.Write(40); // version
+			writer.Write(41); // version
+
+			SerializeDeathCooldown(writer);
 
             writer.Write((DateTime)NextGemOfSalvationUse);
 
