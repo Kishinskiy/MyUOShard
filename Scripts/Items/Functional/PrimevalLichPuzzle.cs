@@ -121,7 +121,7 @@ namespace Server.Engines.CannedEvil
         public PrimevalLichPuzzle(Mobile m)
             : base(0x1BC3)
         {
-            if(null == m || null != m_Instance)
+            if(null != m_Instance)
             {
                 Delete();
                 //Probably not needed, OnAfterDelete sets it null anyway
@@ -141,7 +141,10 @@ namespace Server.Engines.CannedEvil
 
             if (null == m_Altar)
             {
-                m.SendMessage(33, "Primeval Lich champion spawn not found.");
+                if (null != m)
+                    m.SendMessage(33, "Primeval Lich champion spawn not found.");
+
+                Utility.WriteConsoleColor(ConsoleColor.Green, "Primeval Lich champion spawn not found.");
                 Delete();
             }
             else
